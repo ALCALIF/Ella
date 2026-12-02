@@ -37,11 +37,9 @@ answerButtons.forEach((button) => {
 
     if (answer === "no") {
       noClicks += 1;
-      fetch("/api/forgiveness", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answer: `no (click ${noClicks})` })
-      }).catch(() => {});
+      if (window.ellaSave) {
+        window.ellaSave("forgiveness_responses", { answer: `no (click ${noClicks})`, condition_text: "" });
+      }
 
       const noScale = Math.max(0, 1 - noClicks * 0.25);
       const yesScale = 1 + noClicks * 0.16;
@@ -65,11 +63,9 @@ answerButtons.forEach((button) => {
     }
 
     if (answer === "yes") {
-      fetch("/api/forgiveness", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answer: "yes" })
-      }).catch(() => {});
+      if (window.ellaSave) {
+        window.ellaSave("forgiveness_responses", { answer: "yes", condition_text: "" });
+      }
       sessionStorage.removeItem("ellaCondition");
       responseMessage.classList.remove("is-visible");
       void responseMessage.offsetWidth;
@@ -95,11 +91,9 @@ conditionCancel.addEventListener("click", () => {
 
 conditionProceed.addEventListener("click", () => {
   const conditionText = conditionInput.value.trim();
-  fetch("/api/forgiveness", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ answer: "condition", conditionText })
-  }).catch(() => {});
+  if (window.ellaSave) {
+    window.ellaSave("forgiveness_responses", { answer: "condition", condition_text: conditionText });
+  }
   if (conditionText) {
     sessionStorage.setItem("ellaCondition", conditionText);
   } else {

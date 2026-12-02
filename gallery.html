@@ -1036,11 +1036,9 @@
           const text = noteInput.value.trim();
           noteModal.hidden = true;
           if (text) {
-            fetch("/api/forgiveness", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ answer: "gallery_note", conditionText: text })
-            }).catch(() => {});
+            if (window.ellaSave) {
+              window.ellaSave("forgiveness_responses", { answer: "gallery_note", condition_text: text });
+            }
             openNoteBtn.textContent = "Sent ♥";
           }
         });

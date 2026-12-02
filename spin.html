@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -373,11 +373,9 @@
           const index = Math.floor(topAngle / sliceDeg) % numSlices;
           currentGift = gifts[index];
           spinCount += 1;
-          fetch("/api/spin", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ gift: `Spin #${spinCount}: ${currentGift}` })
-          }).catch(() => {});
+          if (window.ellaSave) {
+            window.ellaSave("spin_gifts", { gift: `Spin #${spinCount}: ${currentGift}`, custom_note: "" });
+          }
           resultMsg.textContent = `You won: ${currentGift} ♥`;
           actionRow.classList.add("is-visible");
           spawnHearts();
@@ -389,11 +387,9 @@
 
     submitBtn.addEventListener("click", () => {
       if (!currentGift) return;
-      fetch("/api/spin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gift: currentGift })
-      }).catch(() => {});
+      if (window.ellaSave) {
+        window.ellaSave("spin_gifts", { gift: currentGift, custom_note: "" });
+      }
       resultMsg.textContent = `Confirmed: ${currentGift} ♥ Can't wait to get it for you!`;
       document.getElementById("galleryLink").style.display = "inline-flex";
       spawnHearts();
@@ -412,11 +408,9 @@
       const extra = anythingInput.value.trim();
       anythingModal.hidden = true;
       if (extra) {
-        fetch("/api/spin", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ gift: currentGift || "Custom", customNote: extra })
-        }).catch(() => {});
+        if (window.ellaSave) {
+          window.ellaSave("spin_gifts", { gift: currentGift || "Custom", custom_note: extra });
+        }
         currentGift = extra;
         resultMsg.textContent = `Confirmed: "${extra}" ♥ I've got you!`;
         document.getElementById("galleryLink").style.display = "inline-flex";

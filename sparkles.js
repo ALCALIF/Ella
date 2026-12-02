@@ -1,10 +1,25 @@
 (function () {
-  // Log page visit (works on Vercel + Supabase)
-  fetch("/api/visit", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ path: window.location.pathname || "/" })
-  }).catch(() => {});
+  const SUPABASE_URL = "https://rbzdkgdhounblngjzkcd.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_TIm2U9HzhHGSz9V9gWcPcQ_tQ3ORsdO";
+
+  window.ellaSave = function (table, row) {
+    return fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(row)
+    }).catch(() => {});
+  };
+
+  // Log page visit directly to Supabase
+  window.ellaSave("page_visits", {
+    path: window.location.pathname || "/",
+    user_agent: navigator.userAgent || ""
+  });
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -43,4 +58,3 @@
     spawnSparkle(e.clientX, e.clientY);
   }, { passive: true });
 })();
-
