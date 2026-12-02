@@ -1,0 +1,1052 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ella</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💖</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="liquid-buttons.css">
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body,
+      html {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 14% 18%, rgba(255, 61, 154, 0.25), transparent 34%),
+          radial-gradient(circle at 86% 80%, rgba(168, 85, 247, 0.3), transparent 38%),
+          linear-gradient(135deg, #ffe0f0 0%, #ffc4e4 45%, #e4c6ff 100%);
+        font-family: "Quicksand", sans-serif;
+        color: #3b1936;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+      }
+
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        cursor: grab;
+      }
+
+      canvas:active {
+        cursor: grabbing;
+      }
+
+      .ui-overlay {
+        position: absolute;
+        bottom: clamp(18px, 3.5vh, 36px);
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(90%, 540px);
+        padding: 14px 26px;
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        background: rgba(255, 255, 255, 0.58);
+        box-shadow: 0 18px 44px rgba(111, 75, 125, 0.18);
+        backdrop-filter: blur(16px);
+        text-align: center;
+        pointer-events: auto;
+        z-index: 10;
+      }
+
+      .note-btn {
+        margin-top: 8px;
+        padding: 7px 16px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .note-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: rgba(59, 25, 54, 0.38);
+        backdrop-filter: blur(8px);
+      }
+
+      .note-modal[hidden] {
+        display: none;
+      }
+
+      .note-card {
+        width: min(440px, 100%);
+        padding: 28px 24px;
+        border-radius: 26px;
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.95), rgba(255, 236, 246, 0.93));
+        box-shadow: 0 28px 70px rgba(88, 28, 135, 0.25);
+        text-align: center;
+      }
+
+      .note-input {
+        width: 100%;
+        margin: 12px 0 16px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1.5px solid rgba(219, 39, 119, 0.35);
+        background: rgba(255, 255, 255, 0.9);
+        color: #3b1936;
+        font-family: inherit;
+        font-size: 15px;
+        resize: vertical;
+        outline: none;
+      }
+
+      .orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(6px);
+        opacity: 0.65;
+        pointer-events: none;
+        z-index: 0;
+        animation: orb-breathe 7s ease-in-out infinite alternate;
+      }
+
+      .orb-left {
+        width: 240px;
+        height: 240px;
+        left: -70px;
+        bottom: 14%;
+        background: #ff4da6;
+      }
+
+      .orb-right {
+        width: 280px;
+        height: 280px;
+        right: -80px;
+        top: 8%;
+        background: #a855f7;
+      }
+
+      @keyframes orb-breathe {
+        from { transform: scale(1) translateY(0); opacity: 0.55; }
+        to { transform: scale(1.1) translateY(-12px); opacity: 0.78; }
+      }
+
+      .floating-heart {
+        position: fixed;
+        bottom: -24px;
+        pointer-events: none;
+        z-index: 1;
+        color: #ff2e93;
+        opacity: 0;
+        animation: float-up var(--dur, 7s) linear infinite;
+      }
+
+      @keyframes float-up {
+        0% { opacity: 0; transform: translateY(0) scale(0.7); }
+        15% { opacity: 0.55; }
+        85% { opacity: 0.4; }
+        100% { opacity: 0; transform: translateY(-105vh) translateX(var(--drift, 30px)) scale(1.15); }
+      }
+
+      .title {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: clamp(1.65rem, 3.8vw, 2.35rem);
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #e11d48;
+        transition: opacity 0.25s ease;
+      }
+
+      .hint {
+        font-size: clamp(0.7rem, 1.8vw, 0.82rem);
+        letter-spacing: 1.5px;
+        color: rgba(91, 33, 107, 0.65);
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+
+      .close-btn {
+        position: absolute;
+        top: clamp(18px, 3.5vh, 32px);
+        right: clamp(18px, 3.5vw, 36px);
+        padding: 10px 20px;
+        font-size: 0.8rem;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-8px);
+        transition: opacity 0.35s ease, transform 0.35s ease;
+        z-index: 20;
+      }
+
+      .close-btn.visible {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+
+      .top-banner {
+        position: fixed;
+        top: clamp(16px, 3.2vh, 32px);
+        left: 50%;
+        transform: translateX(-50%);
+        width: 92%;
+        text-align: center;
+        pointer-events: none;
+        z-index: 12;
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: clamp(2.4rem, 6.2vw, 4.2rem);
+        font-weight: 600;
+        background: linear-gradient(135deg, #e11d48, #9333ea);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow: 0 4px 18px rgba(255, 255, 255, 0.45);
+      }
+
+      .nav-arrow {
+        position: fixed;
+        top: 50%;
+        transform: translateY(-50%) scale(0.9);
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        z-index: 25;
+      }
+
+      .nav-arrow.visible {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(-50%) scale(1);
+      }
+
+      .nav-arrow--left { left: clamp(12px, 3vw, 28px); }
+      .nav-arrow--right { right: clamp(12px, 3vw, 28px); }
+    </style>
+  </head>
+  <body>
+    <div class="orb orb-left" aria-hidden="true"></div>
+    <div class="orb orb-right" aria-hidden="true"></div>
+    <div class="top-banner">nani huyu ameiva hivii</div>
+    <button class="close-btn liquid-button liquid-button--accent" id="close-btn">✕ Close</button>
+    <button class="nav-arrow nav-arrow--left liquid-button liquid-button--accent" id="prev-btn" aria-label="Previous image">←</button>
+    <button class="nav-arrow nav-arrow--right liquid-button liquid-button--accent" id="next-btn" aria-label="Next image">→</button>
+    <canvas id="glcanvas"></canvas>
+    <div class="ui-overlay" id="ui-overlay">
+      <div class="title" id="art-title">Have a nice day, my love. I love you.</div>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px;">
+        <button type="button" class="note-btn liquid-button liquid-button--accent" id="openNoteBtn" style="margin-top:0;">Anything you want to tell me?</button>
+        <a href="index.html" class="note-btn liquid-button" style="margin-top:0;text-decoration:none;display:inline-flex;align-items:center;">Home</a>
+      </div>
+    </div>
+
+    <div class="note-modal" id="noteModal" role="dialog" aria-modal="true" hidden>
+      <div class="note-card">
+        <div class="title" style="margin-bottom:6px;">Anything you want to tell me? ♥</div>
+        <textarea id="noteInput" class="note-input" rows="4" placeholder="Write whatever is on your heart..."></textarea>
+        <div style="display:flex;justify-content:center;gap:12px;">
+          <button type="button" class="note-btn liquid-button" id="noteCancel">Cancel</button>
+          <button type="button" class="note-btn liquid-button liquid-button--accent" id="noteSend">Send ♥</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        const canvas = document.getElementById('glcanvas');
+        const gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
+        const titleEl = document.getElementById('art-title');
+        const closeBtn = document.getElementById('close-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        if (!gl) {
+          alert("WebGL 2 is not supported by your browser.");
+          return;
+        }
+
+        const galleryFiles = [
+          "IMG-20260913-WA0072.jpg",
+          "IMG-20260913-WA0073.jpg",
+          "IMG-20260914-WA0035.jpg",
+          "IMG-20260914-WA0036.jpg",
+          "IMG-20260914-WA0040.jpg",
+          "IMG-20260914-WA0041.jpg",
+          "IMG-20260914-WA0044.jpg",
+          "IMG-20260914-WA0045.jpg",
+          "IMG-20260914-WA0047.jpg",
+          "IMG-20260914-WA0048.jpg",
+          "IMG-20260914-WA0049.jpg",
+          "IMG-20260914-WA0051.jpg",
+          "IMG-20260914-WA0052.jpg",
+          "IMG-20260924-WA0000.jpg",
+          "IMG-20260924-WA0002(1).jpg",
+          "IMG-20260924-WA0002.jpg",
+          "IMG-20261002-WA0014.jpg",
+          "IMG-20261002-WA0015.jpg",
+          "IMG-20261002-WA0016.jpg",
+          "IMG-20261002-WA0017.jpg",
+          "IMG-20261002-WA0018.jpg",
+          "IMG-20261002-WA0019.jpg",
+          "IMG-20261002-WA0020.jpg",
+          "IMG-20261002-WA0021.jpg",
+          "IMG-20261002-WA0022.jpg",
+          "IMG-20261002-WA0023.jpg",
+          "IMG-20261002-WA0024.jpg",
+          "IMG-20261016-WA0000.jpg",
+          "IMG-20261016-WA0021.jpg",
+          "IMG-20261016-WA0033.jpg",
+          "WhatsApp Image 2026-10-21 at 18.48.12.jpeg",
+          "WhatsApp Image 2026-10-26 at 23.47.08.l.jpeg",
+          "WhatsApp Image 2026-10-26 at 23.47.09.jpeg"
+        ];
+
+        const galleryItems = galleryFiles.map((file) => ({
+          title: "Have a nice day, my love. I love you.",
+          url: `gallery/${encodeURIComponent(file)}`,
+          aspect: 1.0
+        }));
+
+        const cardVS = `#version 300 es
+        layout(location = 0) in vec3 aPosition;
+        layout(location = 1) in vec2 aTexCoord;
+
+        uniform mat4 uProjection;
+        uniform mat4 uView;
+        uniform float uArcCenter;
+        uniform float uWidth;
+        uniform float uHeight;
+        uniform float uOffsetY;
+        uniform float uAmp;
+        uniform float uFreq;
+        uniform float uFocusBlend;
+        uniform float uFullWidth;
+        uniform float uFullHeight;
+
+        out vec2 vTexCoord;
+        out vec3 vLocalPos;
+        out float vWorldX;
+        out float vSlope;
+
+        float arcLengthToX(float targetS) {
+            float signS = sign(targetS);
+            float absS = abs(targetS);
+            float x = 0.0;
+            float s = 0.0;
+            const int STEPS = 28;
+            float dx = absS / float(STEPS);
+
+            for (int i = 0; i < STEPS; i++) {
+                float midX = x + dx * 0.5;
+                float dzdx = -uAmp * uFreq * cos(uFreq * midX);
+                float ds = sqrt(1.0 + dzdx * dzdx) * dx;
+                if (s + ds >= absS) {
+                    x += (absS - s) / sqrt(1.0 + dzdx * dzdx);
+                    break;
+                }
+                s += ds;
+                x += dx;
+            }
+            return x * signS;
+        }
+
+        void main() {
+            vLocalPos = aPosition;
+            vTexCoord = aTexCoord;
+
+            float arcPos = uArcCenter + aPosition.x * uWidth;
+            float x = arcLengthToX(arcPos);
+            float z = -uAmp * sin(uFreq * x);
+            vec3 ribbonPos = vec3(x, aPosition.y * uHeight + uOffsetY, z);
+
+            vec3 fullPos = vec3(
+                aPosition.x * uFullWidth,
+                aPosition.y * uFullHeight + uOffsetY,
+                0.15
+            );
+
+            vec3 finalPos = mix(ribbonPos, fullPos, uFocusBlend);
+
+            vWorldX = mix(x, 0.0, uFocusBlend);
+            vSlope = mix(-uAmp * uFreq * cos(uFreq * x), 0.0, uFocusBlend);
+
+            gl_Position = uProjection * uView * vec4(finalPos, 1.0);
+        }`;
+
+        const cardFS = `#version 300 es
+        precision highp float;
+
+        in vec2 vTexCoord;
+        in vec3 vLocalPos;
+        in float vWorldX;
+        in float vSlope;
+
+        uniform sampler2D uTexture;
+        uniform float uIsReflection;
+        uniform float uOpacity;
+        uniform float uAspect;
+        uniform float uFocusBlend;
+
+        out vec4 fragColor;
+
+        void main() {
+            float edgeFade = 1.0 - smoothstep(4.2, 6.4, abs(vWorldX));
+            if (edgeFade <= 0.001 || uOpacity <= 0.001) discard;
+
+            float borderScale = mix(0.012, 0.005, uFocusBlend);
+            vec2 borderSize = vec2(borderScale / max(uAspect, 0.5), borderScale);
+            vec2 border = smoothstep(vec2(0.0), borderSize, vTexCoord) *
+                          smoothstep(vec2(0.0), borderSize, 1.0 - vTexCoord);
+            float borderMask = border.x * border.y;
+
+            float normalZ = 1.0 / sqrt(1.0 + vSlope * vSlope);
+            float normalX = -vSlope * normalZ;
+            float shade = mix(0.88 + 0.12 * clamp(normalZ * 0.9 - normalX * 0.35, 0.0, 1.0), 1.0, uFocusBlend);
+
+            float finalAlpha = uOpacity * edgeFade;
+
+            if (uIsReflection > 0.5) {
+                float heightRatio = clamp(vLocalPos.y, 0.0, 1.0);
+                vec2 distUV = vTexCoord;
+                distUV.x += sin(vLocalPos.y * 45.0) * 0.003 * heightRatio;
+
+                float blurLod = heightRatio * 3.2;
+                vec4 texColor = textureLod(uTexture, distUV, blurLod);
+                vec3 finalColor = mix(vec3(0.98, 0.88, 0.95), texColor.rgb, borderMask) * shade;
+
+                float baseRefl = mix(0.45, 0.55, uFocusBlend);
+                float reflectionAlpha = pow(1.0 - heightRatio, 1.75) * baseRefl;
+                fragColor = vec4(finalColor * reflectionAlpha, reflectionAlpha * finalAlpha);
+            } else {
+                vec4 texColor = texture(uTexture, vTexCoord);
+                vec3 finalColor = mix(vec3(1.0, 0.95, 0.98), texColor.rgb, borderMask) * shade;
+                fragColor = vec4(finalColor, finalAlpha);
+            }
+        }`;
+
+        const floorVS = `#version 300 es
+        layout(location = 0) in vec3 aPosition;
+        uniform mat4 uProjection;
+        uniform mat4 uView;
+        out vec3 vWorldPos;
+
+        void main() {
+            vWorldPos = aPosition;
+            gl_Position = uProjection * uView * vec4(aPosition, 1.0);
+        }`;
+
+        const floorFS = `#version 300 es
+        precision highp float;
+
+        in vec3 vWorldPos;
+        out vec4 fragColor;
+
+        void main() {
+            float dist = length(vWorldPos.xz * vec2(0.35, 0.7));
+            float spotlight = exp(-dist * 0.22) * 0.12;
+            vec3 floorColor = vec3(0.98, 0.86, 0.94) + vec3(spotlight);
+            fragColor = vec4(floorColor, 0.35);
+        }`;
+
+        function createProgram(gl, vsSource, fsSource) {
+          const vs = gl.createShader(gl.VERTEX_SHADER);
+          gl.shaderSource(vs, vsSource);
+          gl.compileShader(vs);
+
+          const fs = gl.createShader(gl.FRAGMENT_SHADER);
+          gl.shaderSource(fs, fsSource);
+          gl.compileShader(fs);
+
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          return prog;
+        }
+
+        const cardProgram = createProgram(gl, cardVS, cardFS);
+        const floorProgram = createProgram(gl, floorVS, floorFS);
+
+        const cardVAO = gl.createVertexArray();
+        gl.bindVertexArray(cardVAO);
+
+        const SEGMENTS = 40;
+        const vertices = [];
+        for (let i = 0; i <= SEGMENTS; i++) {
+          const u = i / SEGMENTS;
+          const x = u - 0.5;
+          vertices.push(x, 0.0, 0.0, u, 1.0);
+          vertices.push(x, 1.0, 0.0, u, 0.0);
+        }
+        const cardVertices = new Float32Array(vertices);
+        const vertexCount = (SEGMENTS + 1) * 2;
+
+        const cardVBO = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, cardVBO);
+        gl.bufferData(gl.ARRAY_BUFFER, cardVertices, gl.STATIC_DRAW);
+
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
+        gl.enableVertexAttribArray(1);
+        gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12);
+
+        const floorVAO = gl.createVertexArray();
+        gl.bindVertexArray(floorVAO);
+
+        const floorVertices = new Float32Array([
+          -50.0, 0.0, -50.0,
+          50.0, 0.0, -50.0,
+          -50.0, 0.0, 50.0,
+          50.0, 0.0, 50.0,
+        ]);
+        const floorVBO = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, floorVBO);
+        gl.bufferData(gl.ARRAY_BUFFER, floorVertices, gl.STATIC_DRAW);
+
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+
+        const textures = galleryItems.map((item) => {
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 220, 238, 255]));
+
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.src = item.url;
+          img.onload = () => {
+            if (img.naturalWidth && img.naturalHeight) {
+              item.aspect = img.naturalWidth / img.naturalHeight;
+            }
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+            gl.generateMipmap(gl.TEXTURE_2D);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          };
+          return tex;
+        });
+
+        function perspective(fov, aspect, near, far) {
+          const f = 1.0 / Math.tan(fov / 2);
+          const nf = 1 / (near - far);
+          return new Float32Array([
+            f / aspect, 0, 0, 0,
+            0, f, 0, 0,
+            0, 0, (far + near) * nf, -1,
+            0, 0, (2 * far * near) * nf, 0
+          ]);
+        }
+
+        function lookAt(eye, center, up) {
+          let z0 = eye[0] - center[0], z1 = eye[1] - center[1], z2 = eye[2] - center[2];
+          let len = 1 / Math.hypot(z0, z1, z2);
+          z0 *= len; z1 *= len; z2 *= len;
+
+          let x0 = up[1] * z2 - up[2] * z1;
+          let x1 = up[2] * z0 - up[0] * z2;
+          let x2 = up[0] * z1 - up[1] * z0;
+          len = Math.hypot(x0, x1, x2);
+          if (!len) { x0 = 0; x1 = 0; x2 = 0; }
+          else { len = 1 / len; x0 *= len; x1 *= len; x2 *= len; }
+
+          let y0 = z1 * x2 - z2 * x1;
+          let y1 = z2 * x0 - z0 * x2;
+          let y2 = z0 * x1 - z1 * x0;
+
+          return new Float32Array([
+            x0, y0, z0, 0,
+            x1, y1, z1, 0,
+            x2, y2, z2, 0,
+            -(x0 * eye[0] + x1 * eye[1] + x2 * eye[2]),
+            -(y0 * eye[0] + y1 * eye[1] + y2 * eye[2]),
+            -(z0 * eye[0] + z1 * eye[1] + z2 * eye[2]),
+            1
+          ]);
+        }
+
+        function projectToScreen(point, viewMatrix, projMatrix) {
+          const vx = viewMatrix[0] * point[0] + viewMatrix[4] * point[1] + viewMatrix[8] * point[2] + viewMatrix[12];
+          const vy = viewMatrix[1] * point[0] + viewMatrix[5] * point[1] + viewMatrix[9] * point[2] + viewMatrix[13];
+          const vz = viewMatrix[2] * point[0] + viewMatrix[6] * point[1] + viewMatrix[10] * point[2] + viewMatrix[14];
+          const vw = viewMatrix[3] * point[0] + viewMatrix[7] * point[1] + viewMatrix[11] * point[2] + viewMatrix[15];
+
+          const cx = projMatrix[0] * vx + projMatrix[4] * vy + projMatrix[8] * vz + projMatrix[12] * vw;
+          const cy = projMatrix[1] * vx + projMatrix[5] * vy + projMatrix[9] * vz + projMatrix[13] * vw;
+          const cw = projMatrix[3] * vx + projMatrix[7] * vy + projMatrix[11] * vz + projMatrix[15] * vw;
+
+          return {
+            x: (cx / cw * 0.5 + 0.5) * window.innerWidth,
+            y: (-cy / cw * 0.5 + 0.5) * window.innerHeight
+          };
+        }
+
+        const CARD_HEIGHT = 2.55;
+        const GAP = 0.5;
+        const S_AMPLITUDE = 1.35;
+        const S_FREQUENCY = 0.68;
+
+        function getRibbonLayout() {
+          let cursor = 0;
+          const centers = [];
+          for (let i = 0; i < galleryItems.length; i++) {
+            const width = CARD_HEIGHT * galleryItems[i].aspect;
+            if (i === 0) {
+              centers.push(0);
+              cursor = width / 2 + GAP;
+            } else {
+              centers.push(cursor + width / 2);
+              cursor += width + GAP;
+            }
+          }
+          const firstWidth = CARD_HEIGHT * galleryItems[0].aspect;
+          const totalLength = cursor + firstWidth / 2;
+          return { centers, totalLength };
+        }
+
+        function evalXZFromArc(arcS) {
+          const signS = Math.sign(arcS);
+          const absS = Math.abs(arcS);
+          let x = 0;
+          let s = 0;
+          const steps = 16;
+          const dx = absS / steps;
+          for (let i = 0; i < steps; i++) {
+            const midX = x + dx * 0.5;
+            const dzdx = -S_AMPLITUDE * S_FREQUENCY * Math.cos(S_FREQUENCY * midX);
+            const ds = Math.sqrt(1 + dzdx * dzdx) * dx;
+            if (s + ds >= absS) {
+              x += (absS - s) / Math.sqrt(1 + dzdx * dzdx);
+              break;
+            }
+            s += ds;
+            x += dx;
+          }
+          x *= signS;
+          return { x, z: -S_AMPLITUDE * Math.sin(S_FREQUENCY * x) };
+        }
+
+        let targetIndex = 0;
+        let currentIndex = 0;
+        let activeDisplayIndex = 0;
+        let focusedIndex = null;
+        const focusBlends = galleryItems.map(() => 0);
+        let globalFocusBlend = 0;
+        let latestCardsScreenBounds = [];
+        let isDragging = false;
+        let lastX = 0;
+        let dragDistance = 0;
+        let velocity = 0;
+        let mouseX = 0, mouseY = 0;
+
+        function setFocusMode(index) {
+          focusedIndex = index;
+          if (focusedIndex !== null) {
+            closeBtn.classList.add('visible');
+            prevBtn.classList.add('visible');
+            nextBtn.classList.add('visible');
+            canvas.style.cursor = 'zoom-out';
+            titleEl.textContent = galleryItems[focusedIndex].title;
+          } else {
+            closeBtn.classList.remove('visible');
+            prevBtn.classList.remove('visible');
+            nextBtn.classList.remove('visible');
+            canvas.style.cursor = 'grab';
+            updateTitle(targetIndex, true);
+          }
+        }
+
+        prevBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (focusedIndex !== null) {
+            setFocusMode((focusedIndex - 1 + galleryItems.length) % galleryItems.length);
+          }
+        });
+
+        nextBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (focusedIndex !== null) {
+            setFocusMode((focusedIndex + 1) % galleryItems.length);
+          }
+        });
+
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setFocusMode(null);
+        });
+
+        function updateTitle(index, force = false) {
+          if (focusedIndex !== null) return;
+          const total = galleryItems.length;
+          const normalized = ((Math.round(index) % total) + total) % total;
+          if (normalized !== activeDisplayIndex || force) {
+            activeDisplayIndex = normalized;
+            titleEl.textContent = galleryItems[activeDisplayIndex].title;
+          }
+        }
+
+        function findClickedCard(clientX, clientY) {
+          const sorted = [...latestCardsScreenBounds].sort((a, b) => b.depth - a.depth);
+          for (const box of sorted) {
+            if (clientX >= box.minX && clientX <= box.maxX && clientY >= box.minY && clientY <= box.maxY) {
+              return box.index;
+            }
+          }
+          return null;
+        }
+
+        function onPointerDown(clientX) {
+          isDragging = true;
+          lastX = clientX;
+          dragDistance = 0;
+          velocity = 0;
+        }
+
+        function onPointerMove(clientX, clientY) {
+          mouseX = (clientX / window.innerWidth - 0.5) * 2;
+          mouseY = (clientY / window.innerHeight - 0.5) * 2;
+          if (!isDragging || focusedIndex !== null) return;
+
+          const deltaX = clientX - lastX;
+          dragDistance += Math.abs(deltaX);
+          lastX = clientX;
+
+          const sensitivity = 2.4 / Math.min(window.innerWidth, 1000);
+          const move = -deltaX * sensitivity;
+          targetIndex += move;
+          velocity = move;
+          updateTitle(targetIndex);
+        }
+
+        function onPointerUp(clientX, clientY) {
+          if (!isDragging) return;
+          isDragging = false;
+
+          if (dragDistance < 6) {
+            if (focusedIndex !== null) {
+              setFocusMode(null);
+            } else {
+              const clickedIdx = findClickedCard(clientX, clientY);
+              if (clickedIdx !== null) setFocusMode(clickedIdx);
+            }
+            return;
+          }
+
+          if (focusedIndex === null) {
+            targetIndex += velocity * 4;
+            updateTitle(targetIndex);
+          }
+        }
+
+        canvas.addEventListener('mousedown', (e) => onPointerDown(e.clientX));
+        window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', (e) => onPointerUp(e.clientX, e.clientY));
+
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length > 0) onPointerDown(e.touches[0].clientX);
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+          if (e.touches.length > 0) onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        window.addEventListener('touchend', (e) => {
+          const touch = e.changedTouches[0];
+          onPointerUp(touch ? touch.clientX : lastX, touch ? touch.clientY : window.innerHeight / 2);
+        });
+
+        window.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          if (focusedIndex !== null) return;
+          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+          targetIndex += delta * 0.0022;
+          updateTitle(targetIndex);
+        }, { passive: false });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && focusedIndex !== null) {
+            setFocusMode(null);
+            return;
+          }
+          if (e.key === 'ArrowRight' || e.key === ' ') {
+            if (focusedIndex !== null) setFocusMode((focusedIndex + 1) % galleryItems.length);
+            else { targetIndex += 1; updateTitle(targetIndex); }
+          }
+          if (e.key === 'ArrowLeft') {
+            if (focusedIndex !== null) setFocusMode((focusedIndex - 1 + galleryItems.length) % galleryItems.length);
+            else { targetIndex -= 1; updateTitle(targetIndex); }
+          }
+        });
+
+        let responsiveCamZ = 6.8;
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = window.innerWidth * dpr;
+          canvas.height = window.innerHeight * dpr;
+          gl.viewport(0, 0, canvas.width, canvas.height);
+
+          const aspect = window.innerWidth / window.innerHeight;
+          if (aspect < 0.75) responsiveCamZ = 9.2;
+          else if (aspect < 1.2) responsiveCamZ = 7.7;
+          else responsiveCamZ = 6.8;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function render() {
+          // Gentle continuous auto-rotation when not dragging or focused
+          if (!isDragging && focusedIndex === null) {
+            targetIndex += 0.0018;
+            updateTitle(targetIndex);
+          }
+
+          const ease = isDragging ? 0.22 : 0.09;
+          currentIndex += (targetIndex - currentIndex) * ease;
+
+          const targetGlobalFocus = focusedIndex !== null ? 1.0 : 0.0;
+          globalFocusBlend += (targetGlobalFocus - globalFocusBlend) * 0.09;
+
+          for (let i = 0; i < galleryItems.length; i++) {
+            const targetF = focusedIndex === i ? 1.0 : 0.0;
+            focusBlends[i] += (targetF - focusBlends[i]) * 0.09;
+          }
+
+          gl.clearColor(0.0, 0.0, 0.0, 0.0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.disable(gl.CULL_FACE);
+
+          const screenAspect = canvas.width / canvas.height;
+          const fov = Math.PI / 4;
+          const projMatrix = perspective(fov, screenAspect, 0.1, 100.0);
+
+          const ribbonCamX = mouseX * 0.55;
+          const ribbonCamY = 2.05 - mouseY * 0.22;
+          const ribbonCamZ = responsiveCamZ;
+
+          const fullCamX = mouseX * 0.12;
+          const fullCamY = 1.68 - mouseY * 0.08;
+          const fullCamZ = 4.65;
+
+          const camX = ribbonCamX + (fullCamX - ribbonCamX) * globalFocusBlend;
+          const camY = ribbonCamY + (fullCamY - ribbonCamY) * globalFocusBlend;
+          const camZ = ribbonCamZ + (fullCamZ - ribbonCamZ) * globalFocusBlend;
+
+          const targetLookY = 0.65 + (0.95 - 0.65) * globalFocusBlend;
+          const viewMatrix = lookAt([camX, camY, camZ], [0, targetLookY, 0], [0, 1, 0]);
+
+          const distToPlane = fullCamZ - 0.15;
+          const visibleHeightAtPlane = 2 * distToPlane * Math.tan(fov / 2);
+          const visibleWidthAtPlane = visibleHeightAtPlane * screenAspect;
+
+          const { centers, totalLength } = getRibbonLayout();
+          const total = galleryItems.length;
+
+          const wrappedIndex = ((currentIndex % total) + total) % total;
+          const baseIdx = Math.floor(wrappedIndex);
+          const frac = wrappedIndex - baseIdx;
+          const nextIdx = (baseIdx + 1) % total;
+
+          const startPos = centers[baseIdx];
+          const endPos = baseIdx === total - 1 ? totalLength : centers[nextIdx];
+          const cameraRibbonX = startPos + (endPos - startPos) * frac;
+
+          latestCardsScreenBounds = [];
+
+          const cardsData = galleryItems.map((item, i) => {
+            let arcCenter = centers[i] - cameraRibbonX;
+            while (arcCenter > totalLength / 2) arcCenter -= totalLength;
+            while (arcCenter < -totalLength / 2) arcCenter += totalLength;
+
+            const width = CARD_HEIGHT * item.aspect;
+            const posXZ = evalXZFromArc(arcCenter);
+            const fBlend = focusBlends[i];
+
+            const maxFullH = visibleHeightAtPlane * 0.68;
+            const maxFullW = visibleWidthAtPlane * 0.86;
+            let fullHeight = maxFullH;
+            let fullWidth = fullHeight * item.aspect;
+            if (fullWidth > maxFullW) {
+              fullWidth = maxFullW;
+              fullHeight = fullWidth / item.aspect;
+            }
+
+            const otherFade = Math.max(0.0, 1.0 - (globalFocusBlend - fBlend) * 1.45);
+
+            const leftXZ = evalXZFromArc(arcCenter - width * 0.5);
+            const rightXZ = evalXZFromArc(arcCenter + width * 0.5);
+            const pts = [
+              projectToScreen([leftXZ.x, 0, leftXZ.z], viewMatrix, projMatrix),
+              projectToScreen([rightXZ.x, 0, rightXZ.z], viewMatrix, projMatrix),
+              projectToScreen([leftXZ.x, CARD_HEIGHT, leftXZ.z], viewMatrix, projMatrix),
+              projectToScreen([rightXZ.x, CARD_HEIGHT, rightXZ.z], viewMatrix, projMatrix),
+              projectToScreen([posXZ.x, CARD_HEIGHT * 0.5, posXZ.z], viewMatrix, projMatrix)
+            ];
+            latestCardsScreenBounds.push({
+              index: i,
+              depth: posXZ.z,
+              minX: Math.min(...pts.map(p => p.x)),
+              maxX: Math.max(...pts.map(p => p.x)),
+              minY: Math.min(...pts.map(p => p.y)),
+              maxY: Math.max(...pts.map(p => p.y))
+            });
+
+            return {
+              index: i,
+              arcCenter,
+              width,
+              aspect: item.aspect,
+              opacity: otherFade,
+              depth: fBlend > 0.001 ? 100.0 + fBlend : posXZ.z,
+              focusBlend: fBlend,
+              fullWidth,
+              fullHeight
+            };
+          });
+
+          cardsData.sort((a, b) => a.depth - b.depth);
+
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.disable(gl.DEPTH_TEST);
+          gl.depthMask(false);
+
+          const uProjLoc = gl.getUniformLocation(cardProgram, 'uProjection');
+          const uViewLoc = gl.getUniformLocation(cardProgram, 'uView');
+          const uArcCenterLoc = gl.getUniformLocation(cardProgram, 'uArcCenter');
+          const uWidthLoc = gl.getUniformLocation(cardProgram, 'uWidth');
+          const uHeightLoc = gl.getUniformLocation(cardProgram, 'uHeight');
+          const uOffsetYLoc = gl.getUniformLocation(cardProgram, 'uOffsetY');
+          const uAmpLoc = gl.getUniformLocation(cardProgram, 'uAmp');
+          const uFreqLoc = gl.getUniformLocation(cardProgram, 'uFreq');
+          const uIsReflLoc = gl.getUniformLocation(cardProgram, 'uIsReflection');
+          const uOpacityLoc = gl.getUniformLocation(cardProgram, 'uOpacity');
+          const uAspectLoc = gl.getUniformLocation(cardProgram, 'uAspect');
+          const uFocusBlendLoc = gl.getUniformLocation(cardProgram, 'uFocusBlend');
+          const uFullWidthLoc = gl.getUniformLocation(cardProgram, 'uFullWidth');
+          const uFullHeightLoc = gl.getUniformLocation(cardProgram, 'uFullHeight');
+
+          gl.useProgram(cardProgram);
+          gl.bindVertexArray(cardVAO);
+
+          gl.uniformMatrix4fv(uProjLoc, false, projMatrix);
+          gl.uniformMatrix4fv(uViewLoc, false, viewMatrix);
+          gl.uniform1f(uAmpLoc, S_AMPLITUDE);
+          gl.uniform1f(uFreqLoc, S_FREQUENCY);
+          gl.uniform1f(uIsReflLoc, 1.0);
+          gl.uniform1f(uHeightLoc, -CARD_HEIGHT);
+          gl.uniform1f(uOffsetYLoc, -0.002);
+
+          for (const card of cardsData) {
+            if (card.opacity <= 0.001) continue;
+            gl.uniform1f(uArcCenterLoc, card.arcCenter);
+            gl.uniform1f(uWidthLoc, card.width);
+            gl.uniform1f(uOpacityLoc, card.opacity);
+            gl.uniform1f(uAspectLoc, card.aspect);
+            gl.uniform1f(uFocusBlendLoc, card.focusBlend);
+            gl.uniform1f(uFullWidthLoc, card.fullWidth);
+            gl.uniform1f(uFullHeightLoc, -card.fullHeight);
+
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, textures[card.index]);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, vertexCount);
+          }
+
+          gl.useProgram(floorProgram);
+          gl.bindVertexArray(floorVAO);
+          gl.uniformMatrix4fv(gl.getUniformLocation(floorProgram, 'uProjection'), false, projMatrix);
+          gl.uniformMatrix4fv(gl.getUniformLocation(floorProgram, 'uView'), false, viewMatrix);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+          gl.useProgram(cardProgram);
+          gl.bindVertexArray(cardVAO);
+          gl.uniform1f(uIsReflLoc, 0.0);
+          gl.uniform1f(uHeightLoc, CARD_HEIGHT);
+          gl.uniform1f(uOffsetYLoc, 0.0);
+
+          for (const card of cardsData) {
+            if (card.opacity <= 0.001) continue;
+            gl.uniform1f(uArcCenterLoc, card.arcCenter);
+            gl.uniform1f(uWidthLoc, card.width);
+            gl.uniform1f(uOpacityLoc, card.opacity);
+            gl.uniform1f(uAspectLoc, card.aspect);
+            gl.uniform1f(uFocusBlendLoc, card.focusBlend);
+            gl.uniform1f(uFullWidthLoc, card.fullWidth);
+            gl.uniform1f(uFullHeightLoc, card.fullHeight);
+
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, textures[card.index]);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, vertexCount);
+          }
+
+          requestAnimationFrame(render);
+        }
+
+        requestAnimationFrame(render);
+
+        // Ambient floating hearts & sparkles
+        const symbols = ["♥", "♡", "✨"];
+        for (let i = 0; i < 14; i++) {
+          const el = document.createElement("span");
+          el.className = "floating-heart";
+          el.setAttribute("aria-hidden", "true");
+          el.textContent = symbols[i % symbols.length];
+          el.style.left = `${4 + Math.random() * 92}vw`;
+          el.style.fontSize = `${14 + Math.random() * 14}px`;
+          el.style.setProperty("--dur", `${7 + Math.random() * 6}s`);
+          el.style.setProperty("--drift", `${(Math.random() - 0.5) * 70}px`);
+          el.style.animationDelay = `${-Math.random() * 8}s`;
+          document.body.appendChild(el);
+        }
+        // Note modal handlers
+        const openNoteBtn = document.getElementById("openNoteBtn");
+        const noteModal = document.getElementById("noteModal");
+        const noteInput = document.getElementById("noteInput");
+        const noteCancel = document.getElementById("noteCancel");
+        const noteSend = document.getElementById("noteSend");
+
+        openNoteBtn.addEventListener("click", () => {
+          noteModal.hidden = false;
+          noteInput.focus();
+        });
+
+        noteCancel.addEventListener("click", () => {
+          noteModal.hidden = true;
+        });
+
+        noteSend.addEventListener("click", () => {
+          const text = noteInput.value.trim();
+          noteModal.hidden = true;
+          if (text) {
+            fetch("/api/forgiveness", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ answer: "gallery_note", conditionText: text })
+            }).catch(() => {});
+            openNoteBtn.textContent = "Sent ♥";
+          }
+        });
+      })();
+    </script>
+    <script src="sparkles.js"></script>
+</body>
+</html>
+

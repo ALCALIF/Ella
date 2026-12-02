@@ -1,0 +1,423 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ella</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💖</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="liquid-buttons.css">
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100svh;
+      font-family: "Quicksand", sans-serif;
+      color: #3b1936;
+      background:
+        radial-gradient(circle at 14% 18%, rgba(255, 61, 154, 0.28), transparent 34%),
+        radial-gradient(circle at 86% 80%, rgba(168, 85, 247, 0.34), transparent 38%),
+        linear-gradient(135deg, #ffe0f0 0%, #ffc4e4 45%, #e4c6ff 100%);
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      padding: 24px;
+    }
+
+    .spin-card {
+      width: min(620px, calc(100vw - 32px));
+      padding: 36px 24px 40px;
+      border-radius: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.65), rgba(255, 240, 247, 0.48));
+      box-shadow: 0 30px 90px rgba(111, 75, 125, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-size: clamp(44px, 7vw, 64px);
+      line-height: 1.05;
+      background: linear-gradient(135deg, #e11d74, #8b3dff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(430px, 86vw);
+      height: min(430px, 86vw);
+      margin: 6px 0 28px;
+      display: grid;
+      place-items: center;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: 36px;
+      height: 44px;
+      filter: drop-shadow(0 6px 10px rgba(88, 28, 135, 0.3));
+    }
+
+    .wheel-svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow:
+        0 18px 44px rgba(131, 24, 67, 0.25),
+        0 0 0 8px rgba(255, 255, 255, 0.85);
+      will-change: transform;
+    }
+
+    .spin-btn {
+      min-width: 200px;
+      height: 54px;
+      padding: 0 32px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .result {
+      min-height: 36px;
+      margin: 22px 0 0;
+      font-size: clamp(18px, 3vw, 22px);
+      font-weight: 700;
+      color: #9d174d;
+    }
+
+    .action-row {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .action-row.is-visible {
+      display: flex;
+    }
+
+    .action-btn {
+      min-height: 46px;
+      padding: 0 24px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .anything-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(59, 25, 54, 0.38);
+      backdrop-filter: blur(8px);
+    }
+
+    .anything-modal[hidden] {
+      display: none;
+    }
+
+    .anything-card {
+      width: min(440px, 100%);
+      padding: 28px 24px;
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.95), rgba(255, 236, 246, 0.93));
+      box-shadow: 0 28px 70px rgba(88, 28, 135, 0.25);
+      text-align: center;
+    }
+
+    .anything-title {
+      margin: 0 0 8px;
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-size: 26px;
+      background: linear-gradient(135deg, #e11d74, #8b3dff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .anything-input {
+      width: 100%;
+      margin: 12px 0 18px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(219, 39, 119, 0.35);
+      background: rgba(255, 255, 255, 0.9);
+      color: #3b1936;
+      font-family: inherit;
+      font-size: 15px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .anything-input:focus {
+      border-color: #db2777;
+      box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.16);
+    }
+
+    .floating-heart {
+      position: fixed;
+      bottom: -24px;
+      pointer-events: none;
+      z-index: 20;
+      color: #ff2e93;
+      animation: float-up var(--duration, 3s) ease-out forwards;
+    }
+
+    @keyframes float-up {
+      0% { opacity: 0; transform: translateY(0) scale(0.6); }
+      15% { opacity: 0.95; }
+      100% { opacity: 0; transform: translateY(-100vh) translateX(var(--drift, 30px)) scale(1.25); }
+    }
+  </style>
+</head>
+<body>
+  <main class="spin-card">
+    <h1>Spin</h1>
+    <div class="wheel-wrap">
+      <svg class="pointer" viewBox="0 0 40 48" fill="none" aria-hidden="true">
+        <path d="M20 46 L4 12 C2 6, 7 2, 14 2 L26 2 C33 2, 38 6, 36 12 Z" fill="#ff2e93" stroke="#ffffff" stroke-width="3"/>
+      </svg>
+      <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 400 400" aria-label="Gift wheel"></svg>
+    </div>
+    <button type="button" class="spin-btn liquid-button liquid-button--accent" id="spinBtn">Spin for a Gift ♥</button>
+    <p class="result" id="resultMsg" role="status" aria-live="polite"></p>
+    <div class="action-row" id="actionRow">
+      <button type="button" class="action-btn liquid-button liquid-button--accent" id="submitBtn">Submit</button>
+      <button type="button" class="action-btn liquid-button" id="anythingBtn">Anything else?</button>
+      <a class="action-btn liquid-button liquid-button--accent" id="galleryLink" href="gallery.html" style="display:none;align-items:center;text-decoration:none;">Next →</a>
+    </div>
+  </main>
+
+  <div class="anything-modal" id="anythingModal" role="dialog" aria-modal="true" aria-labelledby="anythingTitle" hidden>
+    <div class="anything-card">
+      <h2 class="anything-title" id="anythingTitle">Anything else? ♥</h2>
+      <p style="margin:0;color:#6b4966;font-size:15px;">Tell me whatever else you'd like:</p>
+      <textarea id="anythingInput" class="anything-input" rows="3" placeholder="Type here..."></textarea>
+      <div style="display:flex;justify-content:center;gap:12px;">
+        <button type="button" class="action-btn liquid-button" id="anythingCancel">Cancel</button>
+        <button type="button" class="action-btn liquid-button liquid-button--accent" id="anythingOk">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const gifts = [
+      "Stanley Cup",
+      "Ice Cream Date",
+      "Teddy Bear",
+      "Picnic Date",
+      "Surprise Gift",
+      "Perfume",
+      "Anything You Want",
+      "Chocolates",
+      "Flower Bouquet",
+      "Jewelry Set"
+    ];
+
+    const sliceColors = [
+      "#ff4da6", "#a855f7", "#ff70b8", "#9333ea", "#f472b6",
+      "#c084fc", "#ec4899", "#7e22ce", "#fb7185", "#d946ef"
+    ];
+
+    const wheelSvg = document.getElementById("wheelSvg");
+    const spinBtn = document.getElementById("spinBtn");
+    const resultMsg = document.getElementById("resultMsg");
+    const actionRow = document.getElementById("actionRow");
+    const submitBtn = document.getElementById("submitBtn");
+    const anythingBtn = document.getElementById("anythingBtn");
+    const anythingModal = document.getElementById("anythingModal");
+    const anythingInput = document.getElementById("anythingInput");
+    const anythingCancel = document.getElementById("anythingCancel");
+    const anythingOk = document.getElementById("anythingOk");
+    let currentGift = "";
+
+    const numSlices = gifts.length;
+    const sliceDeg = 360 / numSlices;
+    const cx = 200, cy = 200, r = 196;
+
+    function polarToCartesian(angleDeg, radius) {
+      const rad = ((angleDeg - 90) * Math.PI) / 180;
+      return {
+        x: cx + radius * Math.cos(rad),
+        y: cy + radius * Math.sin(rad)
+      };
+    }
+
+    // Build crisp SVG wheel
+    gifts.forEach((gift, i) => {
+      const startAngle = i * sliceDeg;
+      const endAngle = startAngle + sliceDeg;
+      const p1 = polarToCartesian(startAngle, r);
+      const p2 = polarToCartesian(endAngle, r);
+
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", `M ${cx} ${cy} L ${p1.x} ${p1.y} A ${r} ${r} 0 0 1 ${p2.x} ${p2.y} Z`);
+      path.setAttribute("fill", sliceColors[i % sliceColors.length]);
+      path.setAttribute("stroke", "rgba(255,255,255,0.65)");
+      path.setAttribute("stroke-width", "2");
+      wheelSvg.appendChild(path);
+
+      const midAngle = startAngle + sliceDeg / 2;
+      const textPos = polarToCartesian(midAngle, r * 0.61);
+      const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      text.setAttribute("x", textPos.x);
+      text.setAttribute("y", textPos.y);
+      text.setAttribute("fill", "#ffffff");
+      text.setAttribute("font-size", "14");
+      text.setAttribute("font-weight", "700");
+      text.setAttribute("letter-spacing", "0.02em");
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("dominant-baseline", "middle");
+      text.setAttribute("transform", `rotate(${midAngle - 90}, ${textPos.x}, ${textPos.y})`);
+      text.textContent = gift;
+      wheelSvg.appendChild(text);
+    });
+
+    // Center hub
+    const hub = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    hub.setAttribute("cx", cx);
+    hub.setAttribute("cy", cy);
+    hub.setAttribute("r", "26");
+    hub.setAttribute("fill", "#ffffff");
+    hub.setAttribute("stroke", "#ff2e93");
+    hub.setAttribute("stroke-width", "4");
+    wheelSvg.appendChild(hub);
+
+    const hubHeart = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    hubHeart.setAttribute("x", cx);
+    hubHeart.setAttribute("y", cy + 2);
+    hubHeart.setAttribute("fill", "#ff2e93");
+    hubHeart.setAttribute("font-size", "18");
+    hubHeart.setAttribute("text-anchor", "middle");
+    hubHeart.setAttribute("dominant-baseline", "middle");
+    hubHeart.textContent = "♥";
+    wheelSvg.appendChild(hubHeart);
+
+    function spawnHearts() {
+      const symbols = ["♥", "♡", "✨", "🎁"];
+      for (let i = 0; i < 18; i++) {
+        setTimeout(() => {
+          const el = document.createElement("span");
+          el.className = "floating-heart";
+          el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+          el.style.left = `${10 + Math.random() * 80}vw`;
+          el.style.fontSize = `${16 + Math.random() * 14}px`;
+          el.style.setProperty("--duration", `${2.2 + Math.random() * 1.5}s`);
+          el.style.setProperty("--drift", `${(Math.random() - 0.5) * 80}px`);
+          document.body.appendChild(el);
+          el.addEventListener("animationend", () => el.remove(), { once: true });
+        }, i * 80);
+      }
+    }
+
+    let spinning = false;
+    let currentAngle = 0;
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    spinBtn.addEventListener("click", () => {
+      if (spinning) return;
+      spinning = true;
+      spinBtn.disabled = true;
+      resultMsg.textContent = "";
+
+      const extraSpins = (5 + Math.floor(Math.random() * 3)) * 360;
+      const randomOffset = Math.random() * 360;
+      const startAngle = currentAngle;
+      const targetAngle = startAngle + extraSpins + randomOffset;
+      const duration = 4500;
+      let startTime = null;
+
+      function animate(ts) {
+        if (!startTime) startTime = ts;
+        const progress = Math.min((ts - startTime) / duration, 1);
+        const angle = startAngle + (targetAngle - startAngle) * easeOutCubic(progress);
+        wheelSvg.style.transform = `rotate(${angle}deg)`;
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          currentAngle = targetAngle % 360;
+          spinning = false;
+          spinBtn.disabled = false;
+
+          const topAngle = (360 - (currentAngle % 360)) % 360;
+          const index = Math.floor(topAngle / sliceDeg) % numSlices;
+          currentGift = gifts[index];
+          resultMsg.textContent = `You won: ${currentGift} ♥`;
+          actionRow.classList.add("is-visible");
+          spawnHearts();
+        }
+      }
+
+      requestAnimationFrame(animate);
+    });
+
+    submitBtn.addEventListener("click", () => {
+      if (!currentGift) return;
+      fetch("/api/spin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gift: currentGift })
+      }).catch(() => {});
+      resultMsg.textContent = `Confirmed: ${currentGift} ♥ Can't wait to get it for you!`;
+      document.getElementById("galleryLink").style.display = "inline-flex";
+      spawnHearts();
+    });
+
+    anythingBtn.addEventListener("click", () => {
+      anythingModal.hidden = false;
+      anythingInput.focus();
+    });
+
+    anythingCancel.addEventListener("click", () => {
+      anythingModal.hidden = true;
+    });
+
+    anythingOk.addEventListener("click", () => {
+      const extra = anythingInput.value.trim();
+      anythingModal.hidden = true;
+      if (extra) {
+        fetch("/api/spin", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ gift: currentGift || "Custom", customNote: extra })
+        }).catch(() => {});
+        currentGift = extra;
+        resultMsg.textContent = `Confirmed: "${extra}" ♥ I've got you!`;
+        document.getElementById("galleryLink").style.display = "inline-flex";
+        spawnHearts();
+      }
+    });
+  </script>
+  <script src="sparkles.js"></script>
+</body>
+</html>
+

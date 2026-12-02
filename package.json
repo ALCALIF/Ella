@@ -1,0 +1,13 @@
+{
+  "name": "ella",
+  "version": "1.0.0",
+  "description": "Ella interactive website",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
+

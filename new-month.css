@@ -1,0 +1,194 @@
+* { box-sizing: border-box; }
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  font-family: "Patrick Hand", cursive;
+}
+
+.desk {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  overflow-x: hidden;
+  padding: 40px 20px;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(255, 61, 154, 0.16), transparent 36%),
+    radial-gradient(circle at 84% 82%, rgba(168, 85, 247, 0.2), transparent 40%),
+    linear-gradient(145deg, #4b3124 0%, #3a241a 52%, #2c1a13 100%);
+}
+
+/* Kraft envelope peeking on the left like the reference */
+.envelope {
+  position: fixed;
+  left: -40px;
+  top: 52%;
+  width: 220px;
+  height: 360px;
+  transform: translateY(-50%) rotate(-9deg);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #c9a679, #b58d5e);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 56px;
+  pointer-events: none;
+}
+
+.envelope-heart {
+  color: #5b3a29;
+  font-size: 34px;
+  opacity: 0.72;
+  transform: rotate(-8deg);
+}
+
+/* Cream ruled notebook paper */
+.letter {
+  position: relative;
+  z-index: 2;
+  width: min(700px, calc(100vw - 32px));
+  padding: 58px 54px 48px;
+  border-radius: 6px;
+  color: #2b2421;
+  background-color: #fbf5e8;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 35px,
+      rgba(182, 165, 145, 0.32) 36px
+    );
+  background-position: 0 22px;
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.42),
+    0 4px 12px rgba(0, 0, 0, 0.18),
+    inset 0 0 40px rgba(226, 208, 178, 0.45);
+  transform: rotate(-0.6deg);
+  animation: letter-arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.doodle {
+  position: absolute;
+  pointer-events: none;
+}
+
+.doodle-top-right {
+  top: 14px;
+  right: 16px;
+  width: 118px;
+  height: auto;
+}
+
+.doodle-bottom-left {
+  bottom: 16px;
+  left: 16px;
+  width: 112px;
+  height: auto;
+}
+
+.letter-heading {
+  margin: 0 0 26px;
+  text-align: center;
+  font-family: "Caveat", cursive;
+  font-size: clamp(36px, 5.8vw, 52px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #261d1a;
+}
+
+.letter-body {
+  font-family: "Patrick Hand", cursive;
+  font-size: clamp(19px, 2.5vw, 22px);
+  line-height: 36px;
+  letter-spacing: 0.01em;
+}
+
+.letter-body p {
+  margin: 0 0 22px;
+}
+
+.letter-closing {
+  margin-top: 26px;
+}
+
+.signature {
+  display: inline-block;
+  margin-top: 8px;
+  font-family: "Caveat", cursive;
+  font-size: clamp(28px, 4vw, 34px);
+  font-weight: 700;
+  color: #d91b7a;
+}
+
+.letter-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+.next-button {
+  min-width: 180px;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 10px 0 26px;
+  text-decoration: none;
+  font-size: 15px;
+}
+
+.next-button span:last-child {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 18px;
+}
+
+@keyframes letter-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(-1.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(-0.6deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .envelope {
+    display: none;
+  }
+
+  .letter {
+    padding: 48px 24px 40px;
+    transform: none;
+  }
+
+  .doodle-top-right {
+    width: 86px;
+    top: 8px;
+    right: 8px;
+  }
+
+  .doodle-bottom-left {
+    width: 84px;
+    bottom: 10px;
+    left: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter {
+    animation: none;
+  }
+}
+

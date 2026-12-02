@@ -1,0 +1,47 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ella</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💖</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="apology.css?v=2">
+  <link rel="stylesheet" href="liquid-buttons.css">
+</head>
+<body>
+  <main class="step" aria-labelledby="forgiveness-title">
+    <img class="card-sticker" src="please.png" alt="Please">
+    <div class="ambient-hearts" aria-hidden="true"></div>
+    <h1 id="forgiveness-title">Will you forgive me?</h1>
+    <div class="divider" aria-hidden="true">♥</div>
+    <p class="step-message">
+      No pressure at all—just know how deeply I care about you and how much your happiness means to me.
+    </p>
+    <div class="answer-options" aria-label="Your answer">
+      <button class="answer-button primary liquid-button liquid-button--accent" type="button" data-answer="yes">Yes ♥</button>
+      <button class="answer-button liquid-button" type="button" data-answer="condition">Yes, under a condition</button>
+      <button class="answer-button liquid-button" type="button" data-answer="no">No</button>
+    </div>
+    <p class="response-message" role="status" aria-live="polite"></p>
+    <img class="card-emoji" src="please.png" alt="Please">
+  </main>
+
+  <!-- Condition Popup Card -->
+  <div class="condition-modal" id="conditionModal" role="dialog" aria-modal="true" aria-labelledby="conditionTitle" hidden>
+    <div class="condition-card">
+      <h2 id="conditionTitle" class="condition-title">Tell me your condition ♥</h2>
+      <p class="condition-subtitle">I'm listening with all my heart. Write whatever you need from me:</p>
+      <textarea id="conditionInput" class="condition-input" rows="4" placeholder="Type your condition here..."></textarea>
+      <div class="condition-actions">
+        <button type="button" class="answer-button liquid-button" id="conditionCancel">Back</button>
+        <button type="button" class="answer-button primary liquid-button liquid-button--accent" id="conditionProceed">Proceed →</button>
+      </div>
+    </div>
+  </div>
+  <script src="forgiveness.js?v=2"></script>
+  <script src="sparkles.js"></script>
+</body>
+</html>

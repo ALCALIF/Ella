@@ -1,0 +1,1202 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ella</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💖</text></svg>">
+
+  <!-- Load Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Load expressive handwritten & marker-style fonts from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@600;700&family=Heebo:wght@900&family=Indie+Flower&family=Patrick+Hand&family=Playfair+Display:wght@600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="https://unpkg.com/splitting/dist/splitting.css" />
+  <link rel="stylesheet" href="https://unpkg.com/splitting/dist/splitting-cells.css" />
+  <link rel="stylesheet" href="liquid-buttons.css" />
+
+  <style>
+    /* ==========================================================================
+       COLOR & DESIGN TOKENS (Soft Blush Scrapbook & Ruled Notebook Palette)
+       ========================================================================== */
+    :root {
+      --bg-outer: #f5dce2;
+      --bg-outer-deep: #ecc8d2;
+      --paper-base: #f7dfe5;
+      --paper-shade: #efd1d9;
+      --rule-line: rgba(186, 128, 145, 0.24);
+      --margin-line: rgba(214, 118, 142, 0.32);
+      --ink-title: #a864b8;
+      --ink-title-shadow: rgba(132, 68, 148, 0.16);
+      --ink-body: #3c323a;
+      --ink-muted: #7c5c69;
+      --accent-pink: #f48fb1;
+      --accent-mint: #a8e2dc;
+      --accent-yellow: #f7eb6b;
+      --accent-lilac: #c8a2e8;
+      --env-body: #f5ced9;
+      --env-body-dark: #e6b4c3;
+      --env-flap: #f9dae3;
+      --env-liner: #f3c0cf;
+      --seal-red: #d95b78;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      background: radial-gradient(circle at 20% 15%, #fcebf0 0%, var(--bg-outer) 52%, var(--bg-outer-deep) 100%);
+      color: var(--ink-body);
+      font-family: 'Patrick Hand', 'Indie Flower', cursive, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle paper grain overlay across the viewport */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.045;
+      background-image: radial-gradient(#4a2b35 0.65px, transparent 0.65px),
+        radial-gradient(#7a4b5c 0.5px, var(--bg-outer) 0.5px);
+      background-size: 18px 18px;
+      background-position: 0 0, 9px 9px;
+    }
+
+    /* Ambient floating background hearts & sparkles */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .floating-item {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+      will-change: transform, opacity;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.55;
+      }
+      50% {
+        transform: translateY(-52vh) translateX(var(--drift-x, 14px)) rotate(var(--rot-mid, 12deg)) scale(1);
+        opacity: 0.45;
+      }
+      88% {
+        opacity: 0.25;
+      }
+      100% {
+        transform: translateY(-108vh) translateX(calc(var(--drift-x, 14px) * -0.6)) rotate(var(--rot-end, -10deg)) scale(0.92);
+        opacity: 0;
+      }
+    }
+
+    /* ==========================================================================
+       MAIN STAGE & 3D PERSPECTIVE CONTAINER
+       ========================================================================== */
+    .stage-wrapper {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 0.9rem 3.5rem;
+      perspective: 1600px;
+    }
+
+    /* ==========================================================================
+       ENVELOPE STAGE (Phase 1 & Phase 2)
+       ========================================================================== */
+    .envelope-scene {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      padding: 1rem;
+      perspective: 1400px;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.95s ease;
+    }
+
+    .envelope-scene.receding {
+      opacity: 0;
+      transform: translateY(48px) scale(0.84);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-bob {
+      position: relative;
+      width: min(88vw, 370px);
+      height: min(56vw, 238px);
+      transform-style: preserve-3d;
+      animation: envelopeFloat 2.8s ease-in-out infinite;
+    }
+
+    @keyframes envelopeFloat {
+      0%, 100% {
+        transform: translateY(0px) rotate(-1deg);
+      }
+      50% {
+        transform: translateY(-7px) rotate(1deg);
+      }
+    }
+
+    .envelope-bob.stop-float {
+      animation: none;
+      transform: translateY(0px) rotate(0deg);
+      transition: transform 0.5s ease;
+    }
+
+    /* Ground shadow under envelope */
+    .envelope-shadow {
+      position: absolute;
+      bottom: -22px;
+      left: 8%;
+      width: 84%;
+      height: 22px;
+      background: radial-gradient(ellipse at center, rgba(112, 54, 74, 0.28) 0%, transparent 72%);
+      border-radius: 50%;
+      filter: blur(4px);
+      animation: shadowPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes shadowPulse {
+      0%, 100% {
+        transform: scaleX(1);
+        opacity: 0.85;
+      }
+      50% {
+        transform: scaleX(0.92);
+        opacity: 0.6;
+      }
+    }
+
+    /* Envelope back panel */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, var(--env-body) 0%, var(--env-body-dark) 100%);
+      border-radius: 14px;
+      border: 1.5px solid rgba(182, 112, 134, 0.35);
+      box-shadow: 0 18px 36px rgba(116, 56, 76, 0.18);
+      z-index: 1;
+    }
+
+    /* Folded paper sheet sliding up out of the envelope */
+    .emerging-sheet {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8px;
+      height: 86%;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 21px,
+        var(--rule-line) 21px,
+        var(--rule-line) 22.5px
+      ),
+      linear-gradient(180deg, #fff4f7 0%, var(--paper-base) 100%);
+      border-radius: 10px;
+      border: 1px solid rgba(186, 128, 145, 0.32);
+      box-shadow: 0 -4px 16px rgba(120, 58, 78, 0.12);
+      z-index: 2;
+      transform: translateY(0%);
+      transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 14px;
+      overflow: hidden;
+    }
+
+    .emerging-sheet.slide-out {
+      transform: translateY(-76%);
+    }
+
+    .emerging-mini-title {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: 1.55rem;
+      color: var(--ink-title);
+      letter-spacing: 0.02em;
+      opacity: 0.9;
+    }
+
+    /* Left, right, and bottom pocket flaps of the envelope */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .pocket-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, #f7d3de 0%, #eab9c8 100%);
+      clip-path: polygon(0 0, 54% 52%, 0 100%);
+      border-right: 1px solid rgba(176, 104, 126, 0.22);
+    }
+
+    .pocket-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(245deg, #f5cdd9 0%, #e5b2c2 100%);
+      clip-path: polygon(100% 0, 46% 52%, 100% 100%);
+      border-left: 1px solid rgba(176, 104, 126, 0.22);
+    }
+
+    .pocket-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #e7b5c4 0%, #f8d8e2 100%);
+      clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+      box-shadow: inset 0 4px 10px rgba(120, 56, 76, 0.08);
+    }
+
+    /* Top triangular flap that hinges open in 3D */
+    .envelope-top-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58%;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transform: rotateX(0deg);
+      transition: transform 0.95s cubic-bezier(0.34, 1.35, 0.64, 1), z-index 0s linear 0.45s;
+      z-index: 6;
+    }
+
+    .envelope-top-flap.is-open {
+      transform: rotateX(172deg);
+      z-index: 1;
+    }
+
+    .flap-front {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #fbe0e8 0%, var(--env-flap) 68%, var(--env-body-dark) 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 96%);
+      backface-visibility: hidden;
+      filter: drop-shadow(0 3px 5px rgba(125, 62, 82, 0.14));
+    }
+
+    .flap-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #e7b6c6 0%, var(--env-liner) 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 96%);
+      transform: rotateX(180deg);
+      backface-visibility: hidden;
+    }
+
+    /* Heart / Wax Seal centered on the flap tip */
+    .heart-seal {
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      transform: translate(-50%, -50%) scale(1);
+      width: 52px;
+      height: 52px;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.45s ease, opacity 0.4s ease;
+    }
+
+    .heart-seal.unsealed {
+      transform: translate(-50%, -50%) scale(0.35) rotate(25deg);
+      opacity: 0;
+    }
+
+    .seal-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 28%, #f07b97 0%, var(--seal-red) 72%, #b8425e 100%);
+      border: 2px dashed rgba(255, 240, 245, 0.75);
+      box-shadow: 0 5px 14px rgba(156, 48, 76, 0.32), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status-caption {
+      margin-top: 2.35rem;
+      font-family: 'Indie Flower', cursive;
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+      opacity: 0.85;
+    }
+
+    /* ==========================================================================
+       3D UNFOLDING SQUARE / NOTEBOOK LETTER SHEET (Phase 3 & Phase 4)
+       ========================================================================== */
+    .letter-unfold-container {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      transform-style: preserve-3d;
+      opacity: 0;
+      transform: scale(0.55) translateY(36px);
+      transition: opacity 0.75s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 15;
+    }
+
+    .letter-unfold-container.active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Folded leaves that open outward like a square folded paper */
+    .folded-leaf-top {
+      transform-origin: top center;
+      transform: rotateX(-86deg);
+      transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+      transform-style: preserve-3d;
+    }
+
+    .folded-leaf-bottom {
+      transform-origin: bottom center;
+      transform: rotateX(86deg);
+      transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+      transform-style: preserve-3d;
+    }
+
+    .letter-unfold-container.unfolded .folded-leaf-top,
+    .letter-unfold-container.unfolded .folded-leaf-bottom {
+      transform: rotateX(0deg);
+    }
+
+    /* The main ruled notebook & scrap sheet */
+    .notebook-sheet {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      background-color: var(--paper-base);
+      background-image:
+        linear-gradient(to right, transparent 42px, var(--margin-line) 42px, var(--margin-line) 43.5px, transparent 43.5px),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 31px,
+          var(--rule-line) 31px,
+          var(--rule-line) 32.5px
+        ),
+        linear-gradient(165deg, rgba(255, 247, 250, 0.55) 0%, rgba(244, 214, 223, 0.38) 100%);
+      background-position: 0 0, 0 18px, 0 0;
+      box-shadow:
+        0 20px 50px rgba(112, 54, 74, 0.16),
+        0 4px 14px rgba(112, 54, 74, 0.08),
+        inset 0 0 40px rgba(214, 156, 174, 0.18);
+      border: 1px solid rgba(188, 130, 148, 0.34);
+      padding: 2.2rem 1.35rem 2.8rem 3.35rem;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      .notebook-sheet {
+        padding: 2.8rem 3.2rem 3.4rem 4.4rem;
+        border-radius: 18px;
+      }
+    }
+
+    /* Subtle crease line across the middle recalling the folded square paper */
+    .paper-crease-horizontal {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(168, 108, 126, 0.18) 15%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(168, 108, 126, 0.18) 85%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* ==========================================================================
+       MARKER DISPLAY TITLE ("Mine") & SCRAP DOODLES
+       ========================================================================== */
+    .title-zone {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.65rem;
+      padding-top: 0.25rem;
+      z-index: 5;
+    }
+
+    .marker-title {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: clamp(3.3rem, 11vw, 5.2rem);
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      color: var(--ink-title);
+      transform: rotate(-2.5deg) scale(0.82);
+      opacity: 0;
+      text-shadow:
+        2px 3px 0px rgba(255, 245, 249, 0.9),
+        4px 6px 12px var(--ink-title-shadow);
+      transition: transform 0.8s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.65s ease;
+      position: relative;
+      z-index: 4;
+    }
+
+    .marker-title.visible {
+      opacity: 1;
+      transform: rotate(-2.2deg) scale(1);
+    }
+
+    /* Marker brush underline beneath "Mine" */
+    .marker-underline {
+      position: absolute;
+      bottom: -8px;
+      left: -6%;
+      width: 112%;
+      height: 14px;
+      background: linear-gradient(90deg, rgba(247, 235, 107, 0.68), rgba(168, 226, 220, 0.65), rgba(244, 143, 177, 0.62));
+      border-radius: 999px;
+      transform: rotate(-1.5deg) scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+      z-index: -1;
+    }
+
+    .marker-title.visible .marker-underline {
+      transform: rotate(-1.5deg) scaleX(1);
+    }
+
+    /* Hand-drawn scrap doodles */
+    .doodle {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.6) rotate(-8deg);
+      transition: opacity 0.7s ease, transform 0.75s cubic-bezier(0.34, 1.35, 0.64, 1);
+      z-index: 4;
+    }
+
+    .doodle.show {
+      opacity: 0.92;
+      transform: scale(1) rotate(0deg);
+    }
+
+    /* ==========================================================================
+       BODY PARAGRAPHS STYLING & STAGGERED REVEAL
+       ========================================================================== */
+    .letter-body {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .letter-para {
+      margin: 0;
+      font-family: 'Patrick Hand', 'Architects Daughter', cursive;
+      font-size: clamp(1.18rem, 3.2vw, 1.42rem);
+      line-height: 2rem;
+      color: var(--ink-body);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .letter-para.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Subtle highlighter accents on select tender phrases for scrapbook warmth */
+    .hl-rose {
+      background: linear-gradient(180deg, transparent 52%, rgba(244, 143, 177, 0.34) 52%, rgba(244, 143, 177, 0.34) 92%, transparent 92%);
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    .hl-mint {
+      background: linear-gradient(180deg, transparent 52%, rgba(168, 226, 220, 0.42) 52%, rgba(168, 226, 220, 0.42) 92%, transparent 92%);
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    .hl-sun {
+      background: linear-gradient(180deg, transparent 52%, rgba(247, 235, 107, 0.48) 52%, rgba(247, 235, 107, 0.48) 92%, transparent 92%);
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    /* Closing signature flourish */
+    .closing-flourish {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .closing-flourish.visible {
+      opacity: 0.9;
+      transform: translateY(0);
+    }
+
+    /* Continue button to forgiveness.html (floating bottom-center) */
+    .continue-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      display: flex;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
+    }
+
+    .continue-wrap.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .continue-btn {
+      min-width: 210px;
+      height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 10px 0 28px;
+      text-decoration: none;
+      font-size: 15px;
+    }
+
+    .continue-btn .arrow {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      font-size: 19px;
+      transition: transform 0.25s ease;
+    }
+
+    .continue-btn:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    /* Scoped "Sorry" Splitting Animation at the bottom of the notebook */
+    .sorry-splitting-wrap {
+      --duration: 6s;
+      --wave-duration: calc(var(--duration) * 0.25);
+      --text-in-delay: calc(var(--duration) * 0.275);
+      --text-in-duration: calc(var(--duration) * 0.1);
+      --easing: cubic-bezier(0.5, 0, 0.5, 1);
+      --dot-color: #5eb0ff;
+      --dot-color-dark: #1b4d7a;
+      margin-top: 1.5rem;
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      font-family: "Heebo", sans-serif;
+    }
+
+    .sorry-splitting-wrap > * {
+      grid-area: 1 / 1;
+      position: relative;
+    }
+
+    .sorry-title {
+      font-size: clamp(2.8rem, 8vw, 4.4rem);
+      margin: 0;
+      color: #ff3b8d;
+      text-shadow: 0 0 0.05em rgba(255, 59, 141, 0.3);
+      letter-spacing: 0.02em;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .sorry-title .char {
+      --delay: calc(var(--text-in-delay) + (0.25s * (1 - var(--distance-percent))));
+      animation: sorry-text-in var(--text-in-duration) var(--easing) var(--delay) backwards;
+      transform-origin: center 1em;
+    }
+
+    @keyframes sorry-text-in {
+      0% {
+        opacity: 0;
+        transform: translateX(calc(-0.4em * var(--char-offset))) scale(0);
+      }
+      90% {
+        transform: translateX(0em) scale(1.1);
+      }
+    }
+
+    .sorry-title .char[data-char="s"],
+    .sorry-title .char[data-char="r"] {
+      visibility: hidden;
+      --squish-scale: 0.6;
+      --squish-y: 10%;
+    }
+
+    .sorry-title .char[data-char="s"]:before,
+    .sorry-title .char[data-char="r"]:before {
+      content: attr(data-char);
+      animation:
+        sorry-text-in var(--text-in-duration) var(--easing) var(--delay) backwards,
+        sorry-text-squish var(--duration) var(--easing) forwards;
+      visibility: visible;
+      transform-origin: center 1em;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .sorry-title .char[data-char="r"] {
+      --squish-scale: 0.9;
+      --squish-y: 5%;
+    }
+
+    @keyframes sorry-text-squish {
+      47.5%, 52.5% { transform: none; }
+      50% { transform: translateY(calc(var(--squish-y) * 1)) scaleY(calc(var(--squish-scale) * 1)); }
+    }
+
+    .sorry-title .char:last-child {
+      animation: sorry-text-in var(--text-in-duration) var(--easing) var(--delay) backwards,
+                 sorry-text-bonk var(--duration) var(--easing) forwards;
+    }
+
+    @keyframes sorry-text-bonk {
+      80%, 85%, to { transform: none; }
+      82% { transform: translateX(-20%); }
+    }
+
+    .sorry-dot {
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      width: 1em;
+      height: 1em;
+      animation: sorry-dot var(--duration) var(--easing) both;
+    }
+
+    .sorry-dot-inner {
+      animation: sorry-dot-inner var(--duration) var(--easing) both;
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      overflow: hidden;
+      display: grid;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .sorry-dot-inner > * {
+      grid-area: 1 / 1;
+    }
+
+    .sorry-dot-wave {
+      width: 200%;
+      height: 200%;
+      fill: var(--dot-color);
+      animation: sorry-wave-in var(--wave-duration) var(--easing);
+      --offset-x: -110%;
+    }
+
+    .sorry-dot-wave.background {
+      fill: var(--dot-color-dark);
+      animation-duration: calc(0.95 * var(--wave-duration));
+      --offset-x: 110%;
+    }
+
+    @keyframes sorry-wave-in {
+      0% { transform: translateY(100%) translateX(var(--offset-x)); }
+      70% { transform: translateY(30%) translateX(0%); }
+    }
+
+    @keyframes sorry-dot {
+      from { opacity: 0; transform: scale(3); }
+      10% { opacity: 1; transform: scale(3); }
+      15% { transform: scale(3) translateY(0.5em) scaleY(1.5); }
+      20% { transform: scale(1) translateY(-300%); }
+      30% { transform: translateY(1em) scaleY(0.5); }
+      40% { transform: translateY(-400%); }
+      50% { transform: translateY(-1em); }
+      53% { transform: translateY(-300%); }
+      56% { transform: translateY(-1em); }
+      59% { transform: translateY(-200%); }
+      62%, 80%, 90%, to { transform: translateY(1em); }
+    }
+
+    @keyframes sorry-dot-inner {
+      from, 45% { transform: none; }
+      70% { transform: translateX(6em); animation-timing-function: cubic-bezier(0.5, 0, 1, 0); }
+      80% { transform: translateX(4.3em); animation-timing-function: var(--easing); }
+      83%, to { transform: translateX(4.4em); }
+    }
+
+    .sorry-splitting-wrap:not([data-play]) *,
+    .sorry-splitting-wrap:not([data-play]) *:before,
+    .sorry-splitting-wrap:not([data-play]) *:after {
+      visibility: hidden !important;
+      animation: none !important;
+    }
+
+    /* Respect reduced motion preferences while keeping automatic progression intact */
+    @media (prefers-reduced-motion: reduce) {
+      .floating-item,
+      .envelope-bob,
+      .envelope-shadow {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle paper grain texture -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Ambient floating hearts and sparkles -->
+  <div id="ambientLayer" class="ambient-layer" aria-hidden="true"></div>
+
+  <audio id="background-music" autoplay loop preload="auto">
+    <source src="songs/dont_leave.mp3" type="audio/mpeg">
+  </audio>
+  <button id="musicToggle" class="liquid-button" type="button" aria-label="Play background music" aria-pressed="false"
+    style="position:fixed;top:16px;right:16px;z-index:55;min-height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;font-size:12px;cursor:pointer;">
+    <span aria-hidden="true" style="color:#db2777;font-size:16px;">♫</span>
+    <span id="musicLabel">Play music</span>
+  </button>
+
+  <!-- ========================================================================
+       PHASE 1 & 2: ENVELOPE THAT AUTOMATICALLY OPENS AND RELEASES THE SHEET
+       ======================================================================== -->
+  <div id="envelopeScene" class="envelope-scene" aria-hidden="true">
+    <div id="envelopeBob" class="envelope-bob">
+      <div class="envelope-shadow"></div>
+      <div class="envelope-back"></div>
+
+      <!-- Folded sheet sliding up out of the envelope -->
+      <div id="emergingSheet" class="emerging-sheet">
+        <span class="emerging-mini-title">Mine</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" class="mt-1">
+          <path
+            d="M12 20.5C12 20.5 3.5 14.7 3.5 8.6C3.5 5.9 5.6 3.8 8.2 3.8C9.9 3.8 11.4 4.7 12 6.1C12.6 4.7 14.1 3.8 15.8 3.8C18.4 3.8 20.5 5.9 20.5 8.6C20.5 14.7 12 20.5 12 20.5Z"
+            fill="#e56b88"
+          />
+        </svg>
+      </div>
+
+      <!-- 3D Top Flap -->
+      <div id="envelopeTopFlap" class="envelope-top-flap">
+        <div class="flap-front"></div>
+        <div class="flap-back"></div>
+      </div>
+
+      <!-- Heart Wax Seal -->
+      <div id="heartSeal" class="heart-seal">
+        <div class="seal-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 20.2C12 20.2 3.8 14.6 3.8 8.7C3.8 6.1 5.8 4.1 8.3 4.1C9.9 4.1 11.3 5 12 6.3C12.7 5 14.1 4.1 15.7 4.1C18.2 4.1 20.2 6.1 20.2 8.7C20.2 14.6 12 20.2 12 20.2Z"
+              fill="#fff5f8"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Front Pocket Flaps -->
+      <div class="envelope-pocket">
+        <div class="pocket-left"></div>
+        <div class="pocket-right"></div>
+        <div class="pocket-bottom"></div>
+      </div>
+    </div>
+
+    <p id="statusCaption" class="status-caption">Opening your letter...</p>
+  </div>
+
+  <!-- ========================================================================
+       PHASE 3 & 4: UNFOLDING RULED NOTEBOOK SHEET WITH TITLE & 9 PARAGRAPHS
+       ======================================================================== -->
+  <main class="stage-wrapper">
+    <article id="letterContainer" class="letter-unfold-container" aria-label="Love Letter titled Mine">
+      <div class="folded-leaf-top">
+        <div class="folded-leaf-bottom">
+          <section class="notebook-sheet">
+            <!-- Subtle crease along folded center -->
+            <div class="paper-crease-horizontal" aria-hidden="true"></div>
+
+            <!-- Hand-drawn scrap doodles around the header & margins -->
+            <svg
+              id="doodleHeartTop"
+              class="doodle top-1 right-2 sm:right-6 w-9 h-9 sm:w-11 sm:h-11"
+              viewBox="0 0 64 64"
+              fill="none"
+            >
+              <path
+                d="M32 54C32 54 10 39 10 22.5C10 14.5 16 9 23 9C27.5 9 30.8 11.5 32 14.5C33.2 11.5 36.5 9 41 9C48 9 54 14.5 54 22.5C54 39 32 54 32 54Z"
+                stroke="#e585a7"
+                stroke-width="3.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <svg
+              id="doodleSparkleLeft"
+              class="doodle -top-1 left-0 sm:-left-2 w-8 h-8 sm:w-10 sm:h-10"
+              viewBox="0 0 60 60"
+              fill="none"
+            >
+              <path
+                d="M12 18L24 26M10 30L23 32M18 42L26 36"
+                stroke="#f08aa8"
+                stroke-width="3.2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <svg
+              id="doodleStarRight"
+              class="doodle top-28 right-1 sm:right-4 w-8 h-8 sm:w-10 sm:h-10"
+              viewBox="0 0 64 64"
+              fill="none"
+            >
+              <path
+                d="M32 9L38.8 23.2L54.5 25.4L43.1 36.4L45.9 52L32 44.6L18.1 52L20.9 36.4L9.5 25.4L25.2 23.2L32 9Z"
+                stroke="#8aa8e6"
+                stroke-width="3.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <svg
+              id="doodleBottomAccent"
+              class="doodle bottom-4 right-4 sm:right-8 w-8 h-8"
+              viewBox="0 0 60 60"
+              fill="none"
+            >
+              <path
+                d="M30 48C30 48 14 37 14 24.5C14 18.8 18.5 14.5 23.8 14.5C27.1 14.5 29.2 16.4 30 18.6C30.8 16.4 32.9 14.5 36.2 14.5C41.5 14.5 46 18.8 46 24.5C46 37 30 48 30 48Z"
+                fill="#f48fb1"
+                fill-opacity="0.55"
+                stroke="#d6688e"
+                stroke-width="2.6"
+              />
+            </svg>
+
+            <!-- Title Zone -->
+            <header class="title-zone">
+              <h1 id="letterTitle" class="marker-title">
+                Mine
+                <span class="marker-underline" aria-hidden="true"></span>
+              </h1>
+            </header>
+
+            <!-- Body Paragraphs Container (populated cleanly with exact text) -->
+            <div id="letterBody" class="letter-body"></div>
+
+            <!-- Subtle hand-drawn closing flourish -->
+            <div id="closingFlourish" class="closing-flourish" aria-hidden="true">
+              <svg width="88" height="24" viewBox="0 0 88 24" fill="none">
+                <path
+                  d="M4 16C18 6 34 21 50 11C62 4 72 15 84 9"
+                  stroke="#c47894"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+
+            <!-- Sorry Splitting Animation at the bottom of the book -->
+            <div class="sorry-splitting-wrap" id="sorryContainer">
+              <h2 class="sorry-title" data-splitting>Sorry</h2>
+              <div class="sorry-dot">
+                <div class="sorry-dot-inner">
+                  <svg class="sorry-dot-wave background" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+                    <path d="M799.09 90s11.04 0 0 0c-80.714 0-79.621-90-200-90-120.377 0-118.607 90-200 90-81.391 0-81.215-90-200-90C80.308 0 78.68 89.29-.91 90c-6.946.062 0 0 0 0v510h800V90z" />
+                  </svg>
+                  <svg class="sorry-dot-wave foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+                    <path d="M799.09 90s11.04 0 0 0c-80.714 0-79.621-90-200-90-120.377 0-118.607 90-200 90-81.391 0-81.215-90-200-90C80.308 0 78.68 89.29-.91 90c-6.946.062 0 0 0 0v510h800V90z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </article>
+
+    <!-- Continue button to forgiveness.html -->
+    <div id="continueWrap" class="continue-wrap">
+      <a class="continue-btn liquid-button liquid-button--accent" href="forgiveness.html">
+        <span>Continue</span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/splitting/dist/splitting.min.js"></script>
+  <script>
+    if (typeof Splitting === "function") Splitting();
+    /* ========================================================================
+       EXACT LETTER CONTENT (Preserving every word, punctuation, and heart)
+       ======================================================================== */
+    const LETTER_PARAGRAPHS = [
+      "My love, I've been thinking about us, about everything that's happened recently, and about how things have been between us. Honestly, it hurts knowing that somewhere along the way, I may have done things that made you feel disappointed, unappreciated or even tired of us. I don't know every little thing that might have contributed to how you've been feeling, but I don't want to dismiss any of it or pretend that everything has been okay.",
+      "I want to acknowledge that I may have given you reasons to feel differently about me, and I'm genuinely sorry for that. I'm sorry for the moments I annoyed you, disappointed you, made you feel unheard or failed to give you the love and reassurance you deserved.",
+      "I hate that I ever made you feel anything less than cherished. You mean the world to me, and I'm truly sorry for the moments I annoyed or disappointed you. I want to be better for you, every single day.",
+      "I miss the way things used to feel between us. I miss the happiness, the little moments, the excitement and the version of us that didn't feel like we were slowly becoming strangers. I know things haven't been perfect, and I know we haven't completely found our way back to each other yet, but I still believe in us.",
+      "I don't want us to become two people who once meant everything to each other but eventually gave up because things got difficult. I don't want to lose you, Ella. I don't want to lose what we've built, the memories we've made or the possibility of everything beautiful we could still become.",
+      "I'm not saying all this expecting you to suddenly forget everything or act like nothing happened. I just want you to know that I care, that I'm willing to listen, acknowledge where I've gone wrong and actually work on the things that need to change. I don't want my apologies to become words I keep repeating without my actions ever reflecting them.",
+      "You deserve to feel loved, valued, appreciated and chosen, not just through words but through the way I treat you every day.",
+      "I still want you. I still want us. And even though things aren't completely okay right now, I hope we can find our way back to each other, slowly, patiently and genuinely.",
+      "I'm sorry for the part I played in making things this way. ❤️"
+    ];
+
+    function decorateParagraphText(text) {
+      let html = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      const accents = [
+        { phrase: "genuinely sorry for that", cls: "hl-rose" },
+        { phrase: "cherished", cls: "hl-sun" },
+        { phrase: "still believe in us", cls: "hl-mint" },
+        { phrase: "I don't want to lose you, Ella.", cls: "hl-rose" },
+        { phrase: "loved, valued, appreciated and chosen", cls: "hl-sun" },
+        { phrase: "slowly, patiently and genuinely", cls: "hl-mint" }
+      ];
+
+      accents.forEach(({ phrase, cls }) => {
+        if (html.includes(phrase)) {
+          html = html.replace(phrase, `<span class="${cls}">${phrase}</span>`);
+        }
+      });
+
+      return html;
+    }
+
+    function renderParagraphs() {
+      const container = document.getElementById("letterBody");
+      if (!container) return;
+
+      container.innerHTML = "";
+      LETTER_PARAGRAPHS.forEach((paragraphText, index) => {
+        const p = document.createElement("p");
+        p.className = "letter-para";
+        p.dataset.index = String(index);
+        p.innerHTML = decorateParagraphText(paragraphText);
+        container.appendChild(p);
+      });
+    }
+
+    function spawnAmbientDecorations() {
+      const layer = document.getElementById("ambientLayer");
+      if (!layer) return;
+
+      const shapes = [
+        `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 20.5C12 20.5 3.5 14.7 3.5 8.6C3.5 5.9 5.6 3.8 8.2 3.8C9.9 3.8 11.4 4.7 12 6.1C12.6 4.7 14.1 3.8 15.8 3.8C18.4 3.8 20.5 5.9 20.5 8.6C20.5 14.7 12 20.5 12 20.5Z" fill="#e87a98" fill-opacity="0.55"/></svg>`,
+        `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#f5e15b" fill-opacity="0.75"/></svg>`,
+        `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 20.5C12 20.5 3.5 14.7 3.5 8.6C3.5 5.9 5.6 3.8 8.2 3.8C9.9 3.8 11.4 4.7 12 6.1C12.6 4.7 14.1 3.8 15.8 3.8C18.4 3.8 20.5 5.9 20.5 8.6C20.5 14.7 12 20.5 12 20.5Z" fill="#c494e0" fill-opacity="0.45"/></svg>`
+      ];
+
+      const totalItems = 18;
+      for (let i = 0; i < totalItems; i++) {
+        const el = document.createElement("div");
+        el.className = "floating-item";
+        el.innerHTML = shapes[i % shapes.length];
+
+        const leftPct = Math.round((i / totalItems) * 94 + Math.random() * 5);
+        const duration = (11 + Math.random() * 9).toFixed(1);
+        const delay = (Math.random() * 8).toFixed(1);
+        const driftX = `${Math.round((Math.random() - 0.5) * 44)}px`;
+        const rotMid = `${Math.round((Math.random() - 0.5) * 34)}deg`;
+        const rotEnd = `${Math.round((Math.random() - 0.5) * 28)}deg`;
+
+        el.style.left = `${leftPct}%`;
+        el.style.animationDuration = `${duration}s`;
+        el.style.animationDelay = `-${delay}s`;
+        el.style.setProperty("--drift-x", driftX);
+        el.style.setProperty("--rot-mid", rotMid);
+        el.style.setProperty("--rot-end", rotEnd);
+
+        layer.appendChild(el);
+      }
+    }
+
+    function runAutomaticLetterSequence() {
+      const envelopeBob = document.getElementById("envelopeBob");
+      const envelopeTopFlap = document.getElementById("envelopeTopFlap");
+      const heartSeal = document.getElementById("heartSeal");
+      const emergingSheet = document.getElementById("emergingSheet");
+      const statusCaption = document.getElementById("statusCaption");
+      const envelopeScene = document.getElementById("envelopeScene");
+
+      const letterContainer = document.getElementById("letterContainer");
+      const letterTitle = document.getElementById("letterTitle");
+      const closingFlourish = document.getElementById("closingFlourish");
+      const continueWrap = document.getElementById("continueWrap");
+      const paragraphs = Array.from(document.querySelectorAll(".letter-para"));
+
+      const doodles = [
+        document.getElementById("doodleHeartTop"),
+        document.getElementById("doodleSparkleLeft"),
+        document.getElementById("doodleStarRight"),
+        document.getElementById("doodleBottomAccent")
+      ];
+
+      setTimeout(() => {
+        if (envelopeBob) envelopeBob.classList.add("stop-float");
+        if (heartSeal) heartSeal.classList.add("unsealed");
+        if (envelopeTopFlap) envelopeTopFlap.classList.add("is-open");
+        if (statusCaption) statusCaption.textContent = "Unfolding...";
+      }, 850);
+
+      setTimeout(() => {
+        if (emergingSheet) emergingSheet.classList.add("slide-out");
+      }, 1850);
+
+      setTimeout(() => {
+        if (envelopeScene) envelopeScene.classList.add("receding");
+        if (letterContainer) letterContainer.classList.add("active");
+      }, 2850);
+
+      setTimeout(() => {
+        if (letterContainer) letterContainer.classList.add("unfolded");
+      }, 3250);
+
+      setTimeout(() => {
+        if (letterTitle) letterTitle.classList.add("visible");
+        doodles.forEach((doodle, idx) => {
+          if (!doodle) return;
+          setTimeout(() => {
+            doodle.classList.add("show");
+          }, idx * 140);
+        });
+      }, 3950);
+
+      const paragraphStartDelay = 4650;
+      const paragraphStagger = 950;
+
+      paragraphs.forEach((para, index) => {
+        setTimeout(() => {
+          para.classList.add("revealed");
+        }, paragraphStartDelay + index * paragraphStagger);
+      });
+
+      const finalRevealTime = paragraphStartDelay + paragraphs.length * paragraphStagger + 500;
+      setTimeout(() => {
+        if (closingFlourish) closingFlourish.classList.add("visible");
+        const sorryContainer = document.getElementById("sorryContainer");
+        if (sorryContainer) sorryContainer.dataset.play = "true";
+      }, finalRevealTime);
+
+      // Reveal Continue button 1.5s after the closing flourish
+      setTimeout(() => {
+        if (continueWrap) continueWrap.classList.add("visible");
+      }, finalRevealTime + 1500);
+    }
+
+    window.addEventListener("load", () => {
+      try {
+        renderParagraphs();
+        spawnAmbientDecorations();
+        runAutomaticLetterSequence();
+      } catch (err) {
+        console.error("Error running letter sequence:", err);
+      }
+
+      // Background music (songs/dont_leave.mp3)
+      const bgMusic = document.getElementById("background-music");
+      const musicToggle = document.getElementById("musicToggle");
+      const musicLabel = document.getElementById("musicLabel");
+
+      function updateMusicUI(playing) {
+        musicToggle.setAttribute("aria-pressed", String(playing));
+        musicToggle.setAttribute("aria-label", playing ? "Pause background music" : "Play background music");
+        musicLabel.textContent = playing ? "Pause music" : "Play music";
+      }
+
+      async function tryPlayMusic() {
+        try {
+          await bgMusic.play();
+          updateMusicUI(true);
+        } catch {
+          updateMusicUI(false);
+        }
+      }
+
+      tryPlayMusic();
+      document.addEventListener("pointerdown", () => {
+        if (bgMusic.paused) tryPlayMusic();
+      }, { once: true });
+
+      musicToggle.addEventListener("click", async () => {
+        if (bgMusic.paused) await tryPlayMusic();
+        else {
+          bgMusic.pause();
+          updateMusicUI(false);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+

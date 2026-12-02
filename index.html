@@ -1,0 +1,51 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ella</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💖</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <video id="opening-video" autoplay playsinline preload="auto" tabindex="0" aria-label="Opening video">
+    <source src="main.mp4" type="video/mp4">
+  </video>
+  <script>
+    const openingVideo = document.querySelector("#opening-video");
+    const goToCutiepie = () => {
+      window.location.href = "cutiepie.html";
+    };
+
+    const enableSound = () => {
+      openingVideo.muted = false;
+      openingVideo.play().catch((error) => {
+        if (error.name !== "NotAllowedError") {
+          console.error("Opening video audio could not be played.", error);
+        }
+      });
+    };
+
+    openingVideo.addEventListener("pointerdown", enableSound, { once: true });
+    openingVideo.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        enableSound();
+      }
+    });
+
+    openingVideo.play().catch((error) => {
+      if (error.name === "NotAllowedError") {
+        openingVideo.muted = true;
+        openingVideo.play().catch((fallbackError) => {
+          console.error("Opening video could not be played.", fallbackError);
+        });
+      } else {
+        console.error("Opening video could not be played.", error);
+      }
+    });
+
+    openingVideo.addEventListener("ended", goToCutiepie);
+    setTimeout(goToCutiepie, 12000);
+  </script>
+</body>
+</html>

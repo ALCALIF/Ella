@@ -1,0 +1,86 @@
+.liquid-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  font-family: "Playfair Display", serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  border-radius: 999px;
+  color: #694961;
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    0 14px 30px rgba(76, 53, 79, 0.12),
+    0 3px 8px rgba(76, 53, 79, 0.06),
+    inset 0 2px 3px rgba(255, 255, 255, 0.92),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.28);
+  transition:
+    transform 0.25s cubic-bezier(0.32, 0.72, 0, 1),
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.liquid-button::before {
+  position: absolute;
+  z-index: -1;
+  top: 1px;
+  right: 1px;
+  left: 1px;
+  height: 48%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.68), transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.liquid-button:hover {
+  border-color: rgba(255, 255, 255, 0.96);
+  background-color: rgba(255, 255, 255, 0.58);
+  box-shadow:
+    0 18px 34px rgba(76, 53, 79, 0.16),
+    0 4px 10px rgba(76, 53, 79, 0.08),
+    inset 0 2px 4px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.38);
+  transform: translateY(-2px);
+}
+
+.liquid-button:active {
+  transform: scale(0.96);
+}
+
+.liquid-button.liquid-button--accent {
+  border-color: rgba(255, 255, 255, 0.85);
+  color: #fff;
+  background: linear-gradient(135deg, #be185d 0%, #ff2e93 48%, #7e22ce 100%);
+  box-shadow:
+    0 14px 32px rgba(190, 24, 93, 0.38),
+    0 4px 12px rgba(126, 34, 206, 0.28),
+    inset 0 2px 3px rgba(255, 255, 255, 0.55);
+}
+
+.liquid-button.liquid-button--accent:hover {
+  background: linear-gradient(135deg, #9d174d 0%, #ec4899 50%, #6b21a8 100%);
+  box-shadow:
+    0 18px 38px rgba(190, 24, 93, 0.48),
+    0 6px 16px rgba(126, 34, 206, 0.36);
+}
+
+.liquid-button:focus-visible {
+  outline: 3px solid #8a5a9c;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-button {
+    transition: none;
+  }
+
+  .liquid-button:hover,
+  .liquid-button:active {
+    transform: none;
+  }
+}

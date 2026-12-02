@@ -1,0 +1,189 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ella</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💖</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="apology.css?v=2">
+  <link rel="stylesheet" href="liquid-buttons.css">
+  <style>
+    .intro-video-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .intro-video {
+      width: 100%;
+      max-width: 480px;
+      max-height: 360px;
+      border-radius: 20px;
+      object-fit: cover;
+      box-shadow: 0 18px 40px rgba(88, 28, 135, 0.2);
+    }
+
+    .thankyou-content {
+      position: relative;
+      z-index: 2;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      animation: arrive 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .yeah-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .yeah-pop {
+      position: absolute;
+      object-fit: contain;
+      opacity: 0;
+      transform: scale(0.75) rotate(var(--rot, 0deg));
+      animation: yeah-fade var(--dur, 4.5s) ease-in-out forwards;
+      will-change: opacity, transform;
+    }
+
+    @keyframes yeah-fade {
+      0% {
+        opacity: 0;
+        transform: scale(0.72) rotate(var(--rot, 0deg));
+      }
+      22% {
+        opacity: 0.42;
+        transform: scale(1) rotate(var(--rot, 0deg));
+      }
+      78% {
+        opacity: 0.42;
+        transform: scale(1.04) rotate(var(--rot, 0deg));
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.85) rotate(var(--rot, 0deg));
+      }
+    }
+
+    .thankyou-content.is-visible {
+      display: flex;
+    }
+
+    .tom-sticker {
+      position: absolute;
+      z-index: 1;
+      bottom: 14px;
+      right: 14px;
+      width: 150px;
+      height: 150px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    @media (max-width: 560px) {
+      .tom-sticker {
+        bottom: 10px;
+        right: 10px;
+        width: 100px;
+        height: 100px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-left" aria-hidden="true"></div>
+  <div class="orb orb-right" aria-hidden="true"></div>
+  <main class="step" aria-labelledby="thankyou-title">
+    <div class="intro-video-wrap" id="videoWrap">
+      <video id="thankyouVideo" class="intro-video" autoplay playsinline preload="auto">
+        <source src="2.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <div class="yeah-bg" id="yeahBg" aria-hidden="true"></div>
+    <div class="thankyou-content" id="thankyouContent">
+      <h1 id="thankyou-title">Thank you, my love. ♥</h1>
+      <div class="divider" aria-hidden="true">♥</div>
+      <p class="step-message">
+        You mean everything to me. I promise to keep showing you how much I cherish you,
+        listen with all my heart, and make you smile every single day.
+      </p>
+      <p class="response-message is-visible" id="savedCondition"></p>
+      <a class="next-button liquid-button liquid-button--accent" href="bubble-loader.html" style="margin-top: 22px;">
+        <span>Next</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <img class="tom-sticker" src="tom.png" alt="Tom">
+    </div>
+  </main>
+
+  <script>
+    const saved = sessionStorage.getItem("ellaCondition");
+    if (saved) {
+      document.getElementById("savedCondition").textContent = `Your condition: "${saved}" — I promise to honor it. ♥`;
+    }
+
+    const videoWrap = document.getElementById("videoWrap");
+    const video = document.getElementById("thankyouVideo");
+    const content = document.getElementById("thankyouContent");
+
+    const yeahImages = [
+      "yeah/1148347605031246093.png",
+      "yeah/906912443725933095.png",
+      "yeah/Hehehehe.png",
+      "yeah/Love%20you!!.png"
+    ];
+    const yeahBg = document.getElementById("yeahBg");
+
+    function spawnYeahImage() {
+      const img = document.createElement("img");
+      img.className = "yeah-pop";
+      img.src = yeahImages[Math.floor(Math.random() * yeahImages.length)];
+      img.alt = "";
+      const size = 110 + Math.random() * 110;
+      img.style.width = `${size}px`;
+      img.style.height = `${size}px`;
+      img.style.left = `${4 + Math.random() * 78}%`;
+      img.style.top = `${4 + Math.random() * 74}%`;
+      img.style.setProperty("--rot", `${(Math.random() - 0.5) * 24}deg`);
+      img.style.setProperty("--dur", `${3.8 + Math.random() * 2.2}s`);
+      yeahBg.appendChild(img);
+      img.addEventListener("animationend", () => img.remove(), { once: true });
+    }
+
+    function showThankYouContent() {
+      videoWrap.style.display = "none";
+      content.classList.add("is-visible");
+      for (let i = 0; i < 3; i++) {
+        setTimeout(spawnYeahImage, i * 450);
+      }
+      setInterval(spawnYeahImage, 1200);
+    }
+
+    video.addEventListener("pointerdown", () => {
+      video.muted = false;
+      video.play().catch(() => {});
+    }, { once: true });
+
+    video.play().catch((err) => {
+      if (err.name === "NotAllowedError") {
+        video.muted = true;
+        video.play().catch(showThankYouContent);
+      } else {
+        showThankYouContent();
+      }
+    });
+
+    video.addEventListener("ended", showThankYouContent);
+  </script>
+  <script src="sparkles.js"></script>
+</body>
+</html>

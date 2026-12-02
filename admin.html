@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="liquid-buttons.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      font-family: "Quicksand", sans-serif;
+      color: #3b1936;
+      background:
+        radial-gradient(circle at 14% 18%, rgba(255, 61, 154, 0.25), transparent 34%),
+        radial-gradient(circle at 86% 80%, rgba(168, 85, 247, 0.3), transparent 38%),
+        linear-gradient(135deg, #ffe0f0 0%, #ffc4e4 45%, #e4c6ff 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .panel {
+      width: min(820px, 100%);
+      padding: 36px 28px;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.72), rgba(255, 240, 247, 0.56));
+      box-shadow: 0 30px 80px rgba(111, 75, 125, 0.16);
+      backdrop-filter: blur(20px);
+    }
+
+    .login-box {
+      max-width: 400px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    h1, h2 {
+      margin: 0 0 18px;
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      background: linear-gradient(135deg, #e11d74, #8b3dff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(219, 39, 119, 0.3);
+      background: rgba(255, 255, 255, 0.9);
+      font-family: inherit;
+      font-size: 15px;
+      color: #3b1936;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #db2777;
+      box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.15);
+    }
+
+    .btn {
+      min-height: 46px;
+      padding: 0 26px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .error {
+      color: #be123c;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 20px;
+      margin-top: 10px;
+    }
+
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      margin: 24px 0 12px;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .item {
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(219, 39, 119, 0.18);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .item-main {
+      font-weight: 700;
+      color: #5b216b;
+    }
+
+    .item-sub {
+      margin-top: 4px;
+      font-size: 14px;
+      color: #6b4966;
+    }
+
+    .item-time {
+      font-size: 12px;
+      color: #8b6a86;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <section id="loginView" class="login-box">
+      <h1>Admin</h1>
+      <form id="loginForm">
+        <input type="email" id="email" placeholder="Admin email" required autocomplete="username">
+        <input type="password" id="password" placeholder="Password" required autocomplete="current-password">
+        <button type="submit" class="btn liquid-button liquid-button--accent">Sign In</button>
+        <p class="error" id="loginError"></p>
+      </form>
+    </section>
+
+    <section id="dashView" hidden>
+      <div class="dash-header">
+        <h1 style="margin:0;">Responses & Gifts</h1>
+        <div style="display:flex;gap:10px;">
+          <button type="button" class="btn liquid-button" id="refreshBtn">Refresh</button>
+          <button type="button" class="btn liquid-button liquid-button--accent" id="logoutBtn">Log Out</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">Forgiveness Responses</h2>
+      <div class="list" id="forgivenessList"></div>
+
+      <h2 class="section-title">Spin Wheel Gifts</h2>
+      <div class="list" id="giftsList"></div>
+
+      <h2 class="section-title">Site Visits & Navigation Logs</h2>
+      <div class="list" id="visitsList"></div>
+    </section>
+  </main>
+
+  <script>
+    const loginView = document.getElementById("loginView");
+    const dashView = document.getElementById("dashView");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const forgivenessList = document.getElementById("forgivenessList");
+    const giftsList = document.getElementById("giftsList");
+    const visitsList = document.getElementById("visitsList");
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    async function loadDashboard() {
+      const res = await fetch("/api/admin/data");
+      if (res.status === 401) {
+        loginView.hidden = false;
+        dashView.hidden = true;
+        return;
+      }
+      const data = await res.json();
+      loginView.hidden = true;
+      dashView.hidden = false;
+
+      forgivenessList.innerHTML = data.forgiveness.length
+        ? data.forgiveness.map((r) => `
+            <div class="item">
+              <div>
+                <div class="item-main">Answer: ${escapeHtml(r.answer)}</div>
+                ${r.condition_text ? `<div class="item-sub">Condition: "${escapeHtml(r.condition_text)}"</div>` : ""}
+              </div>
+              <div class="item-time">${escapeHtml(r.created_at)}</div>
+            </div>
+          `).join("")
+        : `<div class="item"><div class="item-sub">No responses yet.</div></div>`;
+
+      giftsList.innerHTML = data.gifts.length
+        ? data.gifts.map((g) => `
+            <div class="item">
+              <div>
+                <div class="item-main">Gift: ${escapeHtml(g.gift)}</div>
+                ${g.custom_note ? `<div class="item-sub">Note: "${escapeHtml(g.custom_note)}"</div>` : ""}
+              </div>
+              <div class="item-time">${escapeHtml(g.created_at)}</div>
+            </div>
+          `).join("")
+        : `<div class="item"><div class="item-sub">No gifts spun yet.</div></div>`;
+
+      visitsList.innerHTML = (data.visits && data.visits.length)
+        ? data.visits.map((v) => `
+            <div class="item">
+              <div>
+                <div class="item-main">Visited: ${escapeHtml(v.path)}</div>
+                ${v.user_agent ? `<div class="item-sub">${escapeHtml(v.user_agent)}</div>` : ""}
+              </div>
+              <div class="item-time">${escapeHtml(v.created_at)}</div>
+            </div>
+          `).join("")
+        : `<div class="item"><div class="item-sub">No visits logged yet.</div></div>`;
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.textContent = "";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        loginError.textContent = err.error || "Invalid credentials";
+        return;
+      }
+      await loadDashboard();
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await fetch("/api/admin/logout", { method: "POST" });
+      loginView.hidden = false;
+      dashView.hidden = true;
+    });
+
+    loadDashboard();
+  </script>
+</body>
+</html>
+
