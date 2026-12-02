@@ -55,10 +55,26 @@ function parseCookies(req) {
   return cookies;
 }
 
+async function readBody(req) {
+  if (req.body && typeof req.body === "object") return req.body;
+  if (typeof req.body === "string") {
+    try { return JSON.parse(req.body); } catch { return {}; }
+  }
+  return new Promise((resolve) => {
+    let raw = "";
+    req.on("data", (c) => { raw += c; });
+    req.on("end", () => {
+      try { resolve(raw ? JSON.parse(raw) : {}); } catch { resolve({}); }
+    });
+    req.on("error", () => resolve({}));
+  });
+}
+
 module.exports = {
   supabaseFetch,
   signToken,
   verifyToken,
-  parseCookies
+  parseCookies,
+  readBody
 };
 
