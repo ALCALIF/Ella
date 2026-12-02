@@ -337,6 +337,7 @@
 
     let spinning = false;
     let currentAngle = 0;
+    let spinCount = 0;
 
     function easeOutCubic(t) {
       return 1 - Math.pow(1 - t, 3);
@@ -371,6 +372,12 @@
           const topAngle = (360 - (currentAngle % 360)) % 360;
           const index = Math.floor(topAngle / sliceDeg) % numSlices;
           currentGift = gifts[index];
+          spinCount += 1;
+          fetch("/api/spin", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ gift: `Spin #${spinCount}: ${currentGift}` })
+          }).catch(() => {});
           resultMsg.textContent = `You won: ${currentGift} ♥`;
           actionRow.classList.add("is-visible");
           spawnHearts();

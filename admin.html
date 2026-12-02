@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin — Ella</title>
+  <title>Admin Dashboard — Ella</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
@@ -16,39 +16,31 @@
       font-family: "Quicksand", sans-serif;
       color: #3b1936;
       background:
-        radial-gradient(circle at 14% 18%, rgba(255, 61, 154, 0.25), transparent 34%),
-        radial-gradient(circle at 86% 80%, rgba(168, 85, 247, 0.3), transparent 38%),
-        linear-gradient(135deg, #ffe0f0 0%, #ffc4e4 45%, #e4c6ff 100%);
-      display: grid;
-      place-items: center;
-      padding: 24px;
+        radial-gradient(circle at 14% 18%, rgba(190, 24, 93, 0.22), transparent 34%),
+        radial-gradient(circle at 86% 80%, rgba(126, 34, 206, 0.28), transparent 38%),
+        linear-gradient(135deg, #ffd6ea 0%, #f9a8d4 45%, #d8b4fe 100%);
+      padding: 28px 18px 48px;
     }
 
     .panel {
-      width: min(860px, 100%);
-      padding: 36px 28px;
+      width: min(1040px, 100%);
+      margin: 0 auto;
+      padding: 32px 28px;
       border-radius: 28px;
       border: 1px solid rgba(255, 255, 255, 0.88);
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.72), rgba(255, 240, 247, 0.56));
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.78), rgba(255, 240, 247, 0.64));
       box-shadow: 0 30px 80px rgba(111, 75, 125, 0.16);
       backdrop-filter: blur(20px);
     }
 
     h1, h2 {
-      margin: 0 0 18px;
+      margin: 0;
       font-family: "Playfair Display", serif;
       font-style: italic;
-      background: linear-gradient(135deg, #e11d74, #8b3dff);
+      background: linear-gradient(135deg, #be185d, #7e22ce);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-    }
-
-    .btn {
-      min-height: 44px;
-      padding: 0 24px;
-      font-size: 15px;
-      cursor: pointer;
     }
 
     .dash-header {
@@ -60,9 +52,52 @@
       margin-bottom: 24px;
     }
 
+    .btn {
+      min-height: 42px;
+      padding: 0 22px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(219, 39, 119, 0.18);
+      box-shadow: 0 8px 24px rgba(111, 75, 125, 0.08);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8b6a86;
+    }
+
+    .kpi-value {
+      margin-top: 6px;
+      font-size: 26px;
+      font-weight: 700;
+      color: #be185d;
+    }
+
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #6b4966;
+    }
+
     .section-title {
       font-size: 22px;
-      margin: 24px 0 12px;
+      margin: 26px 0 12px;
     }
 
     .list {
@@ -73,8 +108,8 @@
     .item {
       padding: 14px 18px;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(219, 39, 119, 0.18);
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(219, 39, 119, 0.16);
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -85,22 +120,41 @@
     .item-main { font-weight: 700; color: #5b216b; }
     .item-sub { margin-top: 4px; font-size: 14px; color: #6b4966; }
     .item-time { font-size: 12px; color: #8b6a86; white-space: nowrap; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(219, 39, 119, 0.12);
+      color: #be185d;
+      margin-left: 8px;
+    }
   </style>
 </head>
 <body>
   <main class="panel">
     <div class="dash-header">
-      <h1 style="margin:0;">Responses & Gifts</h1>
-      <button type="button" class="btn liquid-button liquid-button--accent" id="refreshBtn">Refresh</button>
+      <div>
+        <h1>Ella — Live Dashboard</h1>
+        <div id="lastUpdated" style="font-size:13px;color:#6b4966;margin-top:4px;">Loading...</div>
+      </div>
+      <button type="button" class="btn liquid-button liquid-button--accent" id="refreshBtn">Refresh Data</button>
     </div>
 
-    <h2 class="section-title">Forgiveness Responses</h2>
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <h2 class="section-title">Per-Page Visit Breakdown</h2>
+    <div class="list" id="pageBreakdown"></div>
+
+    <h2 class="section-title">Forgiveness Clicks & Notes</h2>
     <div class="list" id="forgivenessList"></div>
 
-    <h2 class="section-title">Spin Wheel Gifts</h2>
+    <h2 class="section-title">Spin Wheel Outcomes & Gifts</h2>
     <div class="list" id="giftsList"></div>
 
-    <h2 class="section-title">Site Visits & Navigation Logs</h2>
+    <h2 class="section-title">Recent Navigation Timeline</h2>
     <div class="list" id="visitsList"></div>
   </main>
 
@@ -108,15 +162,24 @@
     const SUPABASE_URL = "https://rbzdkgdhounblngjzkcd.supabase.co";
     const SUPABASE_KEY = "sb_publishable_TIm2U9HzhHGSz9V9gWcPcQ_tQ3ORsdO";
 
+    const kpiGrid = document.getElementById("kpiGrid");
+    const pageBreakdown = document.getElementById("pageBreakdown");
     const forgivenessList = document.getElementById("forgivenessList");
     const giftsList = document.getElementById("giftsList");
     const visitsList = document.getElementById("visitsList");
+    const lastUpdated = document.getElementById("lastUpdated");
 
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
+    }
+
+    function formatTime(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? iso : d.toLocaleString();
     }
 
     async function fetchTable(query) {
@@ -134,17 +197,61 @@
       const [forgiveness, gifts, visits] = await Promise.all([
         fetchTable("forgiveness_responses?select=*&order=id.desc"),
         fetchTable("spin_gifts?select=*&order=id.desc"),
-        fetchTable("page_visits?select=*&order=id.desc&limit=100")
+        fetchTable("page_visits?select=*&order=id.desc&limit=200")
       ]);
+
+      const noCount = forgiveness.filter((r) => String(r.answer).toLowerCase().startsWith("no")).length;
+      const yesCount = forgiveness.filter((r) => r.answer === "yes" || r.answer === "condition").length;
+      const spinCount = gifts.filter((g) => String(g.gift).startsWith("Spin #")).length;
+      const confirmedGifts = gifts.filter((g) => !String(g.gift).startsWith("Spin #"));
+
+      kpiGrid.innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Total Page Visits</div>
+          <div class="kpi-value">${visits.length}</div>
+          <div class="kpi-sub">${new Set(visits.map(v => v.path)).size} unique pages</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Forgiveness</div>
+          <div class="kpi-value">${yesCount > 0 ? "Yes ♥" : (noCount > 0 ? `No (${noCount}x)` : "Pending")}</div>
+          <div class="kpi-sub">Clicked No: ${noCount} time${noCount === 1 ? "" : "s"}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Wheel Spins</div>
+          <div class="kpi-value">${spinCount || gifts.length}</div>
+          <div class="kpi-sub">${confirmedGifts.length ? `Confirmed: ${escapeHtml(confirmedGifts[0].gift)}` : "Not confirmed yet"}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Last Activity</div>
+          <div class="kpi-value" style="font-size:16px;line-height:1.4;">${visits[0] ? escapeHtml(formatTime(visits[0].created_at)) : "None yet"}</div>
+          <div class="kpi-sub">${visits[0] ? escapeHtml(visits[0].path) : ""}</div>
+        </div>
+      `;
+
+      // Per-page breakdown
+      const pageMap = new Map();
+      visits.forEach((v) => {
+        const cur = pageMap.get(v.path) || { count: 0, last: v.created_at };
+        cur.count += 1;
+        pageMap.set(v.path, cur);
+      });
+      pageBreakdown.innerHTML = pageMap.size
+        ? Array.from(pageMap.entries()).map(([p, info]) => `
+            <div class="item">
+              <div class="item-main">${escapeHtml(p)} <span class="badge">${info.count} visit${info.count === 1 ? "" : "s"}</span></div>
+              <div class="item-time">Last: ${escapeHtml(formatTime(info.last))}</div>
+            </div>
+          `).join("")
+        : `<div class="item"><div class="item-sub">No page visits yet.</div></div>`;
 
       forgivenessList.innerHTML = forgiveness.length
         ? forgiveness.map((r) => `
             <div class="item">
               <div>
                 <div class="item-main">Answer: ${escapeHtml(r.answer)}</div>
-                ${r.condition_text ? `<div class="item-sub">Condition: "${escapeHtml(r.condition_text)}"</div>` : ""}
+                ${r.condition_text ? `<div class="item-sub">Message / Condition: "${escapeHtml(r.condition_text)}"</div>` : ""}
               </div>
-              <div class="item-time">${escapeHtml(r.created_at)}</div>
+              <div class="item-time">${escapeHtml(formatTime(r.created_at))}</div>
             </div>
           `).join("")
         : `<div class="item"><div class="item-sub">No responses yet.</div></div>`;
@@ -153,25 +260,27 @@
         ? gifts.map((g) => `
             <div class="item">
               <div>
-                <div class="item-main">Gift: ${escapeHtml(g.gift)}</div>
-                ${g.custom_note ? `<div class="item-sub">Note: "${escapeHtml(g.custom_note)}"</div>` : ""}
+                <div class="item-main">${escapeHtml(g.gift)}</div>
+                ${g.custom_note ? `<div class="item-sub">Custom Note: "${escapeHtml(g.custom_note)}"</div>` : ""}
               </div>
-              <div class="item-time">${escapeHtml(g.created_at)}</div>
+              <div class="item-time">${escapeHtml(formatTime(g.created_at))}</div>
             </div>
           `).join("")
-        : `<div class="item"><div class="item-sub">No gifts spun yet.</div></div>`;
+        : `<div class="item"><div class="item-sub">No spins or gifts yet.</div></div>`;
 
       visitsList.innerHTML = visits.length
-        ? visits.map((v) => `
+        ? visits.slice(0, 40).map((v) => `
             <div class="item">
               <div>
-                <div class="item-main">Visited: ${escapeHtml(v.path)}</div>
+                <div class="item-main">${escapeHtml(v.path)}</div>
                 ${v.user_agent ? `<div class="item-sub">${escapeHtml(v.user_agent)}</div>` : ""}
               </div>
-              <div class="item-time">${escapeHtml(v.created_at)}</div>
+              <div class="item-time">${escapeHtml(formatTime(v.created_at))}</div>
             </div>
           `).join("")
         : `<div class="item"><div class="item-sub">No visits logged yet.</div></div>`;
+
+      lastUpdated.textContent = `Updated ${new Date().toLocaleTimeString()}`;
     }
 
     document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
