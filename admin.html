@@ -1,21 +1,15 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin</title>
+  <title>Admin — Ella</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Quicksand:wght@500;600;700&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="liquid-buttons.css">
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100svh;
@@ -31,7 +25,7 @@
     }
 
     .panel {
-      width: min(820px, 100%);
+      width: min(860px, 100%);
       padding: 36px 28px;
       border-radius: 28px;
       border: 1px solid rgba(255, 255, 255, 0.88);
@@ -40,14 +34,7 @@
       backdrop-filter: blur(20px);
     }
 
-    .login-box {
-      max-width: 400px;
-      margin: 0 auto;
-      text-align: center;
-    }
-
-    h1,
-    h2 {
+    h1, h2 {
       margin: 0 0 18px;
       font-family: "Playfair Display", serif;
       font-style: italic;
@@ -57,37 +44,11 @@
       color: transparent;
     }
 
-    input {
-      width: 100%;
-      padding: 13px 16px;
-      margin-bottom: 14px;
-      border-radius: 14px;
-      border: 1.5px solid rgba(219, 39, 119, 0.3);
-      background: rgba(255, 255, 255, 0.9);
-      font-family: inherit;
-      font-size: 15px;
-      color: #3b1936;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: #db2777;
-      box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.15);
-    }
-
     .btn {
-      min-height: 46px;
-      padding: 0 26px;
+      min-height: 44px;
+      padding: 0 24px;
       font-size: 15px;
       cursor: pointer;
-    }
-
-    .error {
-      color: #be123c;
-      font-size: 14px;
-      font-weight: 600;
-      min-height: 20px;
-      margin-top: 10px;
     }
 
     .dash-header {
@@ -121,62 +82,32 @@
       flex-wrap: wrap;
     }
 
-    .item-main {
-      font-weight: 700;
-      color: #5b216b;
-    }
-
-    .item-sub {
-      margin-top: 4px;
-      font-size: 14px;
-      color: #6b4966;
-    }
-
-    .item-time {
-      font-size: 12px;
-      color: #8b6a86;
-      white-space: nowrap;
-    }
+    .item-main { font-weight: 700; color: #5b216b; }
+    .item-sub { margin-top: 4px; font-size: 14px; color: #6b4966; }
+    .item-time { font-size: 12px; color: #8b6a86; white-space: nowrap; }
   </style>
 </head>
-
 <body>
   <main class="panel">
-    <section id="loginView" class="login-box">
-      <h1>Admin</h1>
-      <form id="loginForm">
-        <input type="email" id="email" placeholder="Admin email" required autocomplete="username">
-        <input type="password" id="password" placeholder="Password" required autocomplete="current-password">
-        <button type="submit" class="btn liquid-button liquid-button--accent">Sign In</button>
-        <p class="error" id="loginError"></p>
-      </form>
-    </section>
+    <div class="dash-header">
+      <h1 style="margin:0;">Responses & Gifts</h1>
+      <button type="button" class="btn liquid-button liquid-button--accent" id="refreshBtn">Refresh</button>
+    </div>
 
-    <section id="dashView" hidden>
-      <div class="dash-header">
-        <h1 style="margin:0;">Responses & Gifts</h1>
-        <div style="display:flex;gap:10px;">
-          <button type="button" class="btn liquid-button" id="refreshBtn">Refresh</button>
-          <button type="button" class="btn liquid-button liquid-button--accent" id="logoutBtn">Log Out</button>
-        </div>
-      </div>
+    <h2 class="section-title">Forgiveness Responses</h2>
+    <div class="list" id="forgivenessList"></div>
 
-      <h2 class="section-title">Forgiveness Responses</h2>
-      <div class="list" id="forgivenessList"></div>
+    <h2 class="section-title">Spin Wheel Gifts</h2>
+    <div class="list" id="giftsList"></div>
 
-      <h2 class="section-title">Spin Wheel Gifts</h2>
-      <div class="list" id="giftsList"></div>
-
-      <h2 class="section-title">Site Visits & Navigation Logs</h2>
-      <div class="list" id="visitsList"></div>
-    </section>
+    <h2 class="section-title">Site Visits & Navigation Logs</h2>
+    <div class="list" id="visitsList"></div>
   </main>
 
   <script>
-    const loginView = document.getElementById("loginView");
-    const dashView = document.getElementById("dashView");
-    const loginForm = document.getElementById("loginForm");
-    const loginError = document.getElementById("loginError");
+    const SUPABASE_URL = "https://rbzdkgdhounblngjzkcd.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_TIm2U9HzhHGSz9V9gWcPcQ_tQ3ORsdO";
+
     const forgivenessList = document.getElementById("forgivenessList");
     const giftsList = document.getElementById("giftsList");
     const visitsList = document.getElementById("visitsList");
@@ -188,19 +119,26 @@
         .replace(/>/g, "&gt;");
     }
 
-    async function loadDashboard() {
-      const res = await fetch("/api/admin/data");
-      if (res.status === 401) {
-        loginView.hidden = false;
-        dashView.hidden = true;
-        return;
-      }
-      const data = await res.json();
-      loginView.hidden = true;
-      dashView.hidden = false;
+    async function fetchTable(query) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${query}`, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      if (!res.ok) return [];
+      return res.json();
+    }
 
-      forgivenessList.innerHTML = data.forgiveness.length
-        ? data.forgiveness.map((r) => `
+    async function loadDashboard() {
+      const [forgiveness, gifts, visits] = await Promise.all([
+        fetchTable("forgiveness_responses?select=*&order=id.desc"),
+        fetchTable("spin_gifts?select=*&order=id.desc"),
+        fetchTable("page_visits?select=*&order=id.desc&limit=100")
+      ]);
+
+      forgivenessList.innerHTML = forgiveness.length
+        ? forgiveness.map((r) => `
             <div class="item">
               <div>
                 <div class="item-main">Answer: ${escapeHtml(r.answer)}</div>
@@ -211,8 +149,8 @@
           `).join("")
         : `<div class="item"><div class="item-sub">No responses yet.</div></div>`;
 
-      giftsList.innerHTML = data.gifts.length
-        ? data.gifts.map((g) => `
+      giftsList.innerHTML = gifts.length
+        ? gifts.map((g) => `
             <div class="item">
               <div>
                 <div class="item-main">Gift: ${escapeHtml(g.gift)}</div>
@@ -223,8 +161,8 @@
           `).join("")
         : `<div class="item"><div class="item-sub">No gifts spun yet.</div></div>`;
 
-      visitsList.innerHTML = (data.visits && data.visits.length)
-        ? data.visits.map((v) => `
+      visitsList.innerHTML = visits.length
+        ? visits.map((v) => `
             <div class="item">
               <div>
                 <div class="item-main">Visited: ${escapeHtml(v.path)}</div>
@@ -236,35 +174,8 @@
         : `<div class="item"><div class="item-sub">No visits logged yet.</div></div>`;
     }
 
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      loginError.textContent = "";
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password })
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        loginError.textContent = err.error || `Login failed (HTTP ${res.status})`;
-        return;
-      }
-      await loadDashboard();
-    });
-
     document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await fetch("/api/admin/logout", { method: "POST" });
-      loginView.hidden = false;
-      dashView.hidden = true;
-    });
-
     loadDashboard();
   </script>
 </body>
-
 </html>
