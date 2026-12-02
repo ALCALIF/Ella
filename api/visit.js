@@ -1,9 +1,10 @@
-const { supabaseFetch } = require("./_utils");
+const { supabaseFetch, readBody } = require("./_utils");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   try {
-    const { path = "/" } = req.body || {};
+    const body = await readBody(req);
+    const { path = "/" } = body;
     const userAgent = req.headers["user-agent"] || "";
     await supabaseFetch("page_visits", {
       method: "POST",
@@ -14,4 +15,3 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: err.message });
   }
 };
-
